@@ -11,7 +11,21 @@ import time
 import pandas as pd
 import yfinance as yf
 
-from config import UNIVERSE_FILE, RANK_START, RANK_END, BATCH_SIZE, BATCH_DELAY
+from config import (
+    BATCH_DELAY,
+    BATCH_SIZE,
+    EQUITY_ISIN_PREFIX,
+    EQUITY_SERIES_ONLY,
+    RANK_END,
+    RANK_START,
+    UNIVERSE_FILE,
+)
+
+
+def is_equity_isin(isin: str) -> bool:
+    """Return True for ordinary Indian equity ISINs (INE*, security-type '01' at [7:9])."""
+    s = str(isin or "").strip().upper()
+    return len(s) == 12 and s.startswith(EQUITY_ISIN_PREFIX) and s[7:9] == "01"
 
 
 # ── Hardcoded NIFTY 500 stock symbols ──────────────────────────────────────
@@ -67,6 +81,18 @@ def load_universe() -> pd.DataFrame:
 
     # Filter by rank
     df = df[(df["rank"] >= RANK_START) & (df["rank"] <= RANK_END)].copy()
+
+    # Equities-only filter (Series == EQ and ISIN INE* type '01') when columns are present
+    before_eq = len(df)
+    if EQUITY_SERIES_ONLY:
+        series_col = next((c for c in df.columns if c.strip().lower() == "series"), None)
+        if series_col:
+            df = df[df[series_col].astype(str).str.strip().str.upper() == "EQ"].copy()
+        isin_col = next((c for c in df.columns if "isin" in c.strip().lower()), None)
+        if isin_col:
+            df = df[df[isin_col].apply(is_equity_isin)].copy()
+    if len(df) < before_eq:
+        print(f"[Universe] Excluded {before_eq - len(df)} non-equity rows (Series/ISIN filter)")
 
     # Create yfinance-compatible symbol
     df["yf_symbol"] = df["symbol"].str.strip() + ".NS"
