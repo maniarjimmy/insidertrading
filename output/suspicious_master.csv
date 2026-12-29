@@ -1,0 +1,93 @@
+scan_timestamp,symbol,company,industry,current_price,prev_close,pct_change,current_volume,avg_volume_20d,volume_ratio,has_catalyst_news,classification,headlines,news_source,run_type
+2026-02-22,THERMAX,Thermax Ltd.,Capital Goods,3151.8,3023.5,4.24,318068.0,135319.0,2.35,0,NONE,,database,eod
+2026-02-23,SIEMENS,Siemens Ltd.,Capital Goods,3301.6,3106.7,6.27,1339800.0,348903.0,3.84,0,UNCLEAR,,database,eod
+2026-02-24,J&KBANK,Jammu & Kashmir Bank Ltd.,Financial Services,110.1,103.05,6.84,4830563.0,2111834.0,2.29,0,UNCLEAR,,database,eod
+2026-02-24,JYOTHYLAB,Jyothy Labs Ltd.,Fast Moving Consumer Goods,255.25,239.0,6.8,1171334.0,518817.0,2.26,0,UNCLEAR,,database,eod
+2026-02-25 09:42,,NONE,,,,,,,,,,,,eod
+2026-02-26,J&KBANK,Jammu & Kashmir Bank Ltd.,Financial Services,120.7,112.21,7.57,9317903.0,3542665.0,2.63,0,UNCLEAR,,database,eod
+2026-02-27 09:30,,NONE,,,,,,,,,,,,eod
+2026-03-02 09:37,,NONE,,,,,,,,,,,,eod
+2026-03-03 09:31,,NONE,,,,,,,,,,,,eod
+2026-03-04 09:30,,NONE,,,,,,,,,,,,eod
+2026-03-05 09:32,,NONE,,,,,,,,,,,,eod
+2026-03-06,MRPL,Mangalore Refinery & Petrochemicals Ltd.,Oil Gas & Consumable Fuels,206.79,195.75,5.64,20844935.0,10016037.0,2.08,0,UNCLEAR,,database,eod
+2026-03-09 09:37,,NONE,,,,,,,,,,,,eod
+2026-03-10,PETRONET,Petronet LNG Ltd.,Oil Gas & Consumable Fuels,289.75,278.55,4.02,9775021.0,4891205.0,2.0,0,UNCLEAR,,database,eod
+2026-03-11 09:32,,NONE,,,,,,,,,,,,eod
+2026-03-12 09:33,,NONE,,,,,,,,,,,,eod
+2026-03-13 09:30,,NONE,,,,,,,,,,,,eod
+2026-03-16 09:54,,NONE,,,,,,,,,,,,eod
+2026-03-17 09:44,,NONE,,,,,,,,,,,,eod
+2026-03-18,IGIL,International Gemmological Institute (India) Ltd.,Services,339.15,318.95,6.33,2646357.0,616047.0,4.3,0,NONE,,database,eod
+2026-03-19 09:33,,NONE,,,,,,,,,,,,eod
+2026-03-20,JBMA,JBM Auto Ltd.,Automobile and Auto Components,579.85,553.0,4.86,9555262.0,2451792.0,3.9,0,UNCLEAR,,database,eod
+2026-03-23 09:53,,NONE,,,,,,,,,,,,eod
+2026-03-24,MSUMI,Motherson Sumi Wiring India Ltd.,Automobile and Auto Components,37.5,35.8,4.75,17364254.0,6448534.0,2.69,0,NONE,,database,eod
+2026-03-25,KARURVYSYA,Karur Vysya Bank Ltd.,Financial Services,284.9,272.0,4.74,6110472.0,2992491.0,2.04,0,UNCLEAR,,database,eod
+2026-03-26,HUDCO,Housing & Urban Development Corporation Ltd.,Financial Services,177.09,169.49,4.48,7775524.0,3432244.0,2.27,0,UNCLEAR,,database,eod
+2026-03-26,KALYANKJIL,Kalyan Jewellers India Ltd.,Consumer Durables,391.85,372.15,5.29,7261143.0,2959914.0,2.45,0,UNCLEAR,,database,eod
+2026-03-26,KAYNES,Kaynes Technology India Ltd.,Capital Goods,3717.9,3520.0,5.62,2874754.0,1197400.0,2.4,0,UNCLEAR,,database,eod
+2026-03-26,MINDACORP,Minda Corporation Ltd.,Automobile and Auto Components,543.95,521.1,4.38,434036.0,216331.0,2.01,0,UNCLEAR,,database,eod
+2026-03-26,RKFORGE,Ramkrishna Forgings Ltd.,Automobile and Auto Components,505.25,480.1,5.24,773355.0,301251.0,2.57,0,UNCLEAR,,database,eod
+2026-03-26,SYNGENE,Syngene International Ltd.,Healthcare,418.75,398.85,4.99,2746862.0,1363015.0,2.02,0,UNCLEAR,,database,eod
+2026-03-26,WOCKPHARMA,Wockhardt Ltd.,Healthcare,1197.2,1138.8,5.13,2213205.0,462313.0,4.79,0,UNCLEAR,,database,eod
+2026-03-26,ZEEL,Zee Entertainment Enterprises Ltd.,Media Entertainment & Publication,75.96,71.15,6.76,27692927.0,9192033.0,3.01,0,UNCLEAR,,database,eod
+2026-03-27 09:43,,NONE,,,,,,,,,,,,eod
+2026-03-30 10:06,,NONE,,,,,,,,,,,,eod
+2026-03-31 09:54,,NONE,,,,,,,,,,,,eod
+2026-04-01,TRENT,Trent Ltd.,Consumer Services,3526.0,3298.7,6.89,1835877.0,873651.0,2.1,0,UNCLEAR,,database,eod
+2026-04-01,WOCKPHARMA,Wockhardt Ltd.,Healthcare,1265.0,1164.0,8.68,1322583.0,644805.0,2.05,0,UNCLEAR,,database,eod
+2026-04-02,OLAELEC,Ola Electric Mobility Ltd.,Automobile and Auto Components,28.22,25.88,9.04,247154058.0,59708044.0,4.14,0,UNCLEAR,,database,eod
+2026-04-03,OLAELEC,Ola Electric Mobility Ltd.,Automobile and Auto Components,28.34,25.88,9.51,456246744.0,69573624.0,6.56,0,UNCLEAR,,database,eod
+2026-04-03,PAGEIND,Page Industries Ltd.,Textiles,33945.0,32620.0,4.06,77315.0,21831.0,3.54,0,UNCLEAR,,database,eod
+2026-04-06,SIGNATURE,Signatureglobal (India) Ltd.,Realty,782.0,749.5,4.34,930802.0,415001.0,2.24,0,UNCLEAR,,database,eod
+2026-04-06,TTML,Tata Teleservices (Maharashtra) Ltd.,Telecommunication,37.67,36.12,4.29,16891242.0,6038750.0,2.8,0,UNCLEAR,,database,eod
+2026-04-07 09:57,,NONE,,,,,,,,,,,,eod
+2026-04-08,ZFCVINDIA,ZF Commercial Vehicle Control Systems India Ltd.,Automobile and Auto Components,14365.0,13649.0,5.25,34179.0,16419.0,2.08,0,UNCLEAR,,database,eod
+2026-04-09 10:02,,NONE,,,,,,,,,,,,eod
+2026-04-10 09:59,,NONE,,,,,,,,,,,,eod
+2026-04-13,NIACL,The New India Assurance Company Ltd.,Financial Services,171.67,155.71,10.25,76076824.0,673818.0,112.9,0,UNCLEAR,,database,eod
+2026-04-14,KIRLOSBROS,Kirloskar Brothers Ltd.,Capital Goods,1757.2,1588.3,10.63,457813.0,82847.0,5.53,0,UNCLEAR,,database,eod
+2026-04-14,SARDAEN,Sarda Energy and Minerals Ltd.,Metals & Mining,579.0,554.6,4.4,4815900.0,484405.0,9.94,0,UNCLEAR,,database,eod
+2026-04-15 10:07,,NONE,,,,,,,,,,,,eod
+2026-04-16,RRKABEL,R R Kabel Ltd.,Capital Goods,1455.0,1392.0,4.53,296075.0,123809.0,2.39,0,UNCLEAR,,database,eod
+2026-04-16,SWANCORP,Swan Corp Ltd.,Chemicals,352.8,332.2,6.2,3564754.0,1366728.0,2.61,0,UNCLEAR,,database,eod
+2026-04-17,MINDACORP,Minda Corporation Ltd.,Automobile and Auto Components,532.8,505.6,5.38,841271.0,357736.0,2.35,0,UNCLEAR,,database,eod
+2026-04-17,RADICO,Radico Khaitan Ltd,Fast Moving Consumer Goods,3186.9,3054.0,4.35,1034273.0,448140.0,2.31,0,UNCLEAR,,database,eod
+2026-04-17,TRITURBINE,Triveni Turbine Ltd.,Capital Goods,515.45,478.95,7.62,2702532.0,611071.0,4.42,0,UNCLEAR,,database,eod
+2026-04-20 10:26,,NONE,,,,,,,,,,,,eod
+2026-04-21 10:10,,NONE,,,,,,,,,,,,eod
+2026-04-22 10:10,,NONE,,,,,,,,,,,,eod
+2026-04-23,PRAJIND,Praj Industries Ltd.,Capital Goods,410.05,383.1,7.03,6935179.0,2198519.0,3.15,0,UNCLEAR,,database,eod
+2026-04-24 10:14,,NONE,,,,,,,,,,,,eod
+2026-04-27,POLYMED,Poly Medicure Ltd.,Healthcare,1495.6,1413.3,5.82,380843.0,134368.0,2.83,0,UNCLEAR,,database,eod
+2026-04-28 10:53,,NONE,,,,,,,,,,,,eod
+2026-04-29 10:46,,NONE,,,,,,,,,,,,eod
+2026-04-30 10:44,,NONE,,,,,,,,,,,,eod
+2026-05-01 10:14,,NONE,,,,,,,,,,,,eod
+2026-05-04,NEULANDLAB,Neuland Laboratories Ltd.,Healthcare,16124.0,15003.0,7.47,208250.0,43214.0,4.82,0,UNCLEAR,,database,eod
+2026-05-04,PCBL,PCBL Chemical Ltd.,Chemicals,309.5,288.9,7.13,5033511.0,1576298.0,3.19,0,UNCLEAR,,database,eod
+2026-05-04,SUMICHEM,Sumitomo Chemical India Ltd.,Chemicals,449.0,422.4,6.3,524470.0,199750.0,2.63,0,UNCLEAR,,database,eod
+2026-05-05 10:27,,NONE,,,,,,,,,,,,eod
+2026-05-06 10:55,,NONE,,,,,,,,,,,,eod
+2026-05-07,TEJASNET,Tejas Networks Ltd.,Telecommunication,533.4,465.05,14.7,32264104.0,2779593.0,11.61,0,UNCLEAR,,database,eod
+2026-05-08 10:16,,NONE,,,,,,,,,,,,eod
+2026-05-11 11:55,,NONE,,,,,,,,,,,,eod
+2026-05-12 11:10,,NONE,,,,,,,,,,,,eod
+2026-05-13,HINDCOPPER,Hindustan Copper Ltd.,Metals & Mining,595.3,565.25,5.32,13183963.0,5203504.0,2.53,0,UNCLEAR,,database,eod
+2026-05-14 11:08,,NONE,,,,,,,,,,,,eod
+2026-05-15 11:12,,NONE,,,,,,,,,,,,eod
+2026-05-18,TECHM,Tech Mahindra Ltd.,Information Technology,1430.0,1369.0,4.46,5306932.0,2394997.0,2.22,0,UNCLEAR,,database,eod
+2026-05-19 11:53,,NONE,,,,,,,,,,,,eod
+2026-05-20,IGIL,International Gemmological Institute (India) Ltd.,Services,352.3,332.95,5.81,926798.0,303697.0,3.05,0,UNCLEAR,,database,eod
+2026-05-21 12:00,,NONE,,,,,,,,,,,,eod
+2026-05-22 11:37,,NONE,,,,,,,,,,,,eod
+2026-11-18 08:47,,NONE,,,,,,,,,,,,eod
+2026-12-29,EMAMILTD,Emami Ltd.,Fast Moving Consumer Goods,432.8,407.2,6.29,16640913.0,328567.0,55.66,0,UNCLEAR,,database,intraday_1430
+2026-12-29,FRACTAL,Fractal Analytics Ltd.,Information Technology,851.5,802.15,6.15,2923710.0,295695.0,10.87,0,UNCLEAR,,database,intraday_1430
+2026-12-29,TEGA,Tega Industries Ltd.,Capital Goods,1395.5,1340.0,4.14,7001542.0,91433.0,84.15,0,UNCLEAR,,database,intraday_1430
+2026-12-29,VEDPOWER,Vedanta Power Ltd.,Power,32.59,31.09,4.82,25396769.0,11295841.0,2.47,0,UNCLEAR,,database,intraday_1430
+2026-12-29 10:51,EMAMILTD,Emami Ltd.,Fast Moving Consumer Goods,432.8,407.2,6.29,16640913.0,328567.0,55.66,False,unclear,"Pritesh Sadani named Head of Performance Marketing, E-commerce at Emami - Exchange4Media | Emami Shares Surge Nearly 8% Intraday in a Weak Market - Equitypandit | Emami Ltd. Share Price today: stock rises on key metrics - Univest | Emami Ltd. Surges 8.34% to Day's High of Rs 443.05 — Outperforms FMCG Sector by 8.29 Percentage Points - MarketsMojo | Emami Paper shareholders approve re-appointment of two independent directors - scanx.trade",Exchange4Media | Equitypandit | Univest | MarketsMojo | scanx.trade,eod
+2026-12-29 10:51,FRACTAL,Fractal Analytics Ltd.,Information Technology,851.5,802.15,6.15,2923710.0,295695.0,10.87,False,unclear,"Fractal Analytics Shares Jump Nearly 6% in Weak Market - Equitypandit | IT Stocks Under Pressure: Infosys, Wipro Lead Losses; Fractal Analytics, Zensar Tech Buck The Trend - NDTV Profit | Akiko Global Service Cash Flow, Financial Statements - The Economic Times | HEXT Stock Price and Chart — NSE:HEXT - TradingView | Inox Wind Ltd. Futures: Live Inox Wind Ltd. Futures Contract Prices - NDTV Profit",Equitypandit | NDTV Profit | The Economic Times | TradingView | NDTV Profit,eod
+2026-12-29 10:51,TEGA,Tega Industries Ltd.,Capital Goods,1395.5,1340.0,4.14,7001542.0,91433.0,84.15,False,unclear,"Tega Industries Shares Skyrocket 10% as Stock Rebounds from 52-Week Low - Equitypandit | Mangalam Seeds Cash Flow, Financial Statements - The Economic Times | Tejassvi Aaharam Nine Monthly Results, Nine Monthly Earnings for Tejassvi Aaharam - The Economic Times | Cupid Ltd leads gainers in 'A' group - Dailyhunt",Equitypandit | The Economic Times | The Economic Times | Dailyhunt,eod
+2026-12-29 10:51,VEDPOWER,Vedanta Power Ltd.,Power,32.59,31.09,4.82,25396769.0,11295841.0,2.47,False,unclear,"Vedanta Group sees 2 senior-level exits as CFOs of oil, aluminium arms quit - Business Standard | Vedanta Group: CFOs of two demerged companies step down; what we know - - IndiaIPO | Vedanta Aluminium Metal shares down nearly 20% in Dec quarter despite Sept being best-ever quarter - Know why it crashed - Livemint | Vedanta Group: CFOs of two demerged companies step down; what we know - Business Today | Vedanta releases encumbrances on 54.72% promoter shares after US$1.05bn repayment - scanx.trade",Business Standard | IndiaIPO | Livemint | Business Today | scanx.trade,eod
