@@ -1,0 +1,14 @@
+============================================================================================================================
+ITEM 2c/8: STAGE 1a V10.1 WITH LEAK-FREE CONTROL [T-10, T-1] PRE-FLAG EXCLUSION | COMMIT: 6422ab6
+============================================================================================================================
+Announcements Accessed: FALSE | Outcomes Accessed: FALSE
+New Artifact: output/backtest_stage1a_flags_controls_v10_1.csv (SHA-256: 18bbd86b551f82667a0c9a168401b87bbefee8e51958fb26763e14b2944effb5)
+Original v10 Artifact Preserved: output/backtest_stage1a_flags_controls.csv (SHA-256: 1923d7805d4fd4807b852a0ae3c8c39cd0e7d854f59697b254a3e86bf8e2095b)
+
+  [2021] flags=2222 | matched=1946 ( 87.6%) | unmat=276 | uses(1/2/3)=77/72/575 | SMDs: ADTV=+0.0064, Vol=+0.0319, lnCls=-0.0289
+  [2022] flags=2015 | matched=1852 ( 91.9%) | unmat=163 | uses(1/2/3)=103/66/539 | SMDs: ADTV=+0.0054, Vol=+0.0378, lnCls=-0.0061
+  [2023] flags=2085 | matched=1911 ( 91.7%) | unmat=174 | uses(1/2/3)=116/83/543 | SMDs: ADTV=+0.0107, Vol=+0.0317, lnCls=-0.0994
+  [2024] flags=2069 | matched=1945 ( 94.0%) | unmat=124 | uses(1/2/3)=115/87/552 | SMDs: ADTV=+0.0098, Vol=+0.0261, lnCls=+0.0058
+  [2025] flags=1722 | matched=1698 ( 98.6%) | unmat= 24 | uses(1/2/3)=167/119/431 | SMDs: ADTV=+0.0093, Vol=+0.0268, lnCls=+0.0598
+  [ALL] flags=10113 | matched=9352 ( 92.5%) | unmat=761 | SMDs: ADTV=+0.0074, Vol=+0.0303, lnCls=-0.0158
+============================================================================================================================

@@ -453,6 +453,29 @@ flowchart TD
        - `output/labeling_batch_v4_primary.csv`: `47cba7686dbce23760ad4a304dda6bd448f48df951528134d2d649fbf276d072` (`seed=20261229`, 60 blind rows, no classifier labels)
        - Stage 1b, Stage 2, and `classifier-v4` freeze remain strictly LOCKED pending user scoring of the blind batches and explicit approval.
 
+   * **`prereg-v10.1` Amendment (Post-Stage-1a Audit, Control Pre-Flag Exclusion & Final Era-Stable Power; `prereg-v10` Tag Untouched at `a274a17`; NO Outcome Data Accessed; `classifier-v4` Still DRAFT/Unfrozen)**:
+     - **Both Stage 1a Artifacts Preserved (Item 8)**:
+       - Original `v10` CSV (`output/backtest_stage1a_flags_controls.csv`): `1923d7805d4fd4807b852a0ae3c8c39cd0e7d854f59697b254a3e86bf8e2095b` (`9,423/10,113 = 93.2%`).
+       - New `v10.1` CSV with leak-free control `[T-10, T-1]` pre-flag exclusion (`output/backtest_stage1a_flags_controls_v10_1.csv`): `18bbd86b551f82667a0c9a168401b87bbefee8e51958fb26763e14b2944effb5` (`9,352/10,113 = 92.5%`, `-71` pairs; all hard-gate SMDs `< 0.10` every year: `ALL` `ADTV=+0.0074, Vol=+0.0303, lnCls=-0.0158`; note `2023 lnCls=-0.0994`).
+       - **Look-Ahead Note**: Controls flagging in `[T+1, T+10]` (`1,813/9,423 = 19.24%`) are **NOT** excluded because conditioning on future control behavior introduces look-ahead bias. Only backward-looking `[T-10, T-1]` (`2,115/9,423 = 22.45%`) is excluded.
+     - **Nifty-500 Diagnostic Retired from Matching/Gating (Item 4)**:
+       - `in_nifty500` embeds future index membership and is **never** used for matching or gating. Market-cap-free proxy SMDs on `v10` (`output/audit/stage1a_items2_3_4_6422ab6.txt`, SHA-256 `cb04192861ce1dbe6354393021c0ab36cb6ed1ee797b77181abe78b4f12f3e47`): `SMD_RankPct = -0.0106`, `SMD_lnADTV = +0.0077`, `SMD_lnCls = -0.0064`, `SMD_Vol60 = +0.0288`. Even inside `Q1 (101–200)`, `N500_SMD = +0.0782` (`2025: +0.1357`), confirming Nifty-500 imbalance is **not** explained by rank percentile.
+     - **Jump Cluster Dates & Implied-Split Detector (Item 3, same file)**:
+       - Cluster dates (`2021-10-12`, `2022-01-04`, `2022-03-29`, `2022-09-13`) are NSE periodic series-reclassification dates (`BE/BZ/Z -> EQ`, `100%` of `|r|>50%` rows have `>5`-session gaps, median `58–101` sessions; zero duplicates).
+       - Ratio+volume detector (`pc/c in [1.2, 1.6]` or `~2/3/4/5/10 ±8%`, vol jump `>= 1.5x`, no CA): `428` triggers (`18` int-ratio, `410` small-ratio); catches `20/43 (46.5%)` of known `3:2` and `5:4` bonuses on raw series (`14` missed `vol < 1.5x`, `9` missed ratio). CA adjustment eliminated `12` extra flags in `[ex+1..ex+25]` (`55 -> 43`).
+     - **Final Era-Stable Power & Inconclusive Rule (Item 5, `output/audit/item5_power_erastable_6422ab6.txt`, SHA-256 `9b1c6c9d12a8c8f1edeffea19d47bca633decf54946c53a5281a4064a8e801f9`)**:
+       - Measured 5-year retention (`v10` + symmetric coverage + ANY-`CATALYST` clean): `9,423 -> 9,045 CovOK (378 dropped) -> 6,328 clean pairs (67.2%)`.
+       - Era-stable primary `P0` (`seed=42`, `4,371` clean): **`4.64% [4.06%, 5.31%]`** (`2021: 4.01%`, `2022: 3.57%`, `2023: 5.04%`, `2024: 5.11%`, `2025: 5.48%`).
+       - Monte Carlo power (`alpha=0.025`, `SymSD=0.60`, clean clustering `mean=6.32, max=31`): `Pw@1.15x = 39.9%`, `Pw@1.20x = 61.4%`, `Pw@1.25x = 79.8%`, **`MDE(80%) = 1.25x`** (`SymSD=0.00`: `1.24x`).
+       - **Pre-Registered Rule**: A null result below **`~1.25x`** is reported as **INCONCLUSIVE** (underpowered for `1.15x–1.20x`).
+     - **Holm-Bonferroni Exact CI Levels & Tie/Order Rule (Item 6)**:
+       - Standard Holm ordering strictly by one-sided `p`-value: let `p_(1) <= p_(2)`.
+       - Step 1 tests the smaller `p`-value at **`alpha = 0.025` one-sided** (corresponding to a **95% two-sided CI**). If `p_(1) >= 0.025`, stop (neither co-primary is confirmed).
+       - Step 2 tests the other co-primary at **`alpha = 0.05` one-sided** (corresponding to a **90% two-sided CI**). Thus if **B** has the smaller `p`-value, **B** is tested first at `0.025` (95% two-sided CI), and **A** is tested second at `0.05` (90% two-sided CI) only if `p_B < 0.025`.
+     - **Announcement Fetch Complete for Full Stage 1a Universe (Item 7, `output/audit/fetch_universe_2021_2025_log.json`)**:
+       - `1,444` universe symbols (`1,031` already cached + `325` newly fetched OK = **`1,356` non-empty**, `0` failures, `81,729` new records; URL-encoded `GVT&D -> ok (436)`, `GET&D -> empty`; `80` renamed ISINs mapped, `51/88` empty resolved via ISIN alias, `37` unresolved).
+     - Stage 1b, Stage 2, and `classifier-v4` freeze remain LOCKED pending user scoring of the blind batches and explicit approval.
+
 ---
 
 ### Phase 4: India-Specific Market Microstructure Data
