@@ -1,23 +1,50 @@
-name: Insider Scanner — Daily Scan
+name: Unexplained Movers Scanner — Daily Scan & Tracker
 
 permissions:
   contents: write
+
+concurrency:
+  group: unexplained-movers-daily-scan
+  cancel-in-progress: false
 
 on:
   schedule:
     # Mon-Fri at 09:00 UTC = 2:30 PM IST
     - cron: '0 9 * * 1-5'
-  workflow_dispatch:  # Allow manual trigger from GitHub UI
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Data branch to commit outputs to (use 'data-test' for dry tests)"
+        required: false
+        default: "data"
+        type: string
 
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.SECRET_TOKEN || github.token }}
+
+      - name: Restore state from data branch
+        env:
+          DATA_BRANCH: ${{ github.event.inputs.target_branch || 'data' }}
+        run: |
+          mkdir -p output
+          if git ls-remote --exit-code --heads origin "$DATA_BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$DATA_BRANCH"
+            git worktree add /tmp/data-branch "origin/$DATA_BRANCH"
+            cp -f /tmp/data-branch/output/scanner.db output/scanner.db 2>/dev/null || true
+            cp -f /tmp/data-branch/output/scanner.sql output/scanner.sql 2>/dev/null || true
+            cp -f /tmp/data-branch/output/*_master.csv output/ 2>/dev/null || true
+            git worktree remove --force /tmp/data-branch
+          else
+            echo "Data branch '$DATA_BRANCH' not found on remote; starting fresh."
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -27,15 +54,48 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run insider scan
-        run: python main.py
+      - name: Run 14:30 IST Unexplained Movers scan (with retry)
+        run: |
+          for attempt in 1 2 3; do
+            echo "Scan attempt $attempt/3..."
+            if python main.py; then
+              exit 0
+            fi
+            sleep $((attempt * 20))
+          done
+          exit 1
 
-      - name: Find latest HTML report
+      - name: Run outcome tracker (T+1..T+10, with retry)
+        continue-on-error: true
+        run: |
+          for attempt in 1 2; do
+            echo "Tracker attempt $attempt/2..."
+            if python main.py --track; then
+              exit 0
+            fi
+            sleep $((attempt * 20))
+          done
+
+      - name: Find latest HTML report and email metadata
         id: find_report
         run: |
           REPORT=$(ls -t output/scan_*.html 2>/dev/null | head -1)
           echo "report_path=$REPORT" >> $GITHUB_OUTPUT
           echo "report_name=$(basename $REPORT)" >> $GITHUB_OUTPUT
+          if [ -f output/email_subject.txt ]; then
+            echo "subject=$(cat output/email_subject.txt)" >> $GITHUB_OUTPUT
+          else
+            echo "subject=Unexplained Movers Scan Report — ${{ github.event.repository.name }} — $(date -u +%Y-%m-%d)" >> $GITHUB_OUTPUT
+          fi
+          {
+            echo 'summary<<EOF'
+            if [ -f output/email_summary.txt ]; then
+              cat output/email_summary.txt
+            else
+              echo "Today's 14:30 IST Unexplained Movers scan and outcome tracker have completed."
+            fi
+            echo 'EOF'
+          } >> $GITHUB_OUTPUT
           echo "Found report: $REPORT"
 
       - name: Email scan report
@@ -48,17 +108,20 @@ jobs:
           secure: true
           username: ${{ secrets.GMAIL_ADDRESS }}
           password: ${{ secrets.GMAIL_APP_PASSWORD }}
-          subject: "📊 Insider Scan Report — ${{ github.event.repository.name }} — $(date -u +%Y-%m-%d)"
+          subject: ${{ steps.find_report.outputs.subject }}
           body: |
             Hi,
 
-            Today's insider activity scan has completed.
-            Please find attached:
-            - HTML scan report
-            - Suspicious stocks master CSV (cumulative)
-            - News-driven movers master CSV (cumulative)
+            ${{ steps.find_report.outputs.summary }}
 
-            — Insider Scanner Bot 🤖
+            Please find attached:
+            - HTML scan report (EXCHANGE_QUERY / NONE / UNCLEAR / CATALYST)
+            - Unexplained movers master CSV (cumulative)
+            - Catalyst-explained movers master CSV (cumulative)
+
+            Disclaimer: Statistical screen only. Not evidence of wrongdoing. Not investment advice.
+
+            — Unexplained Movers Bot
           to: ${{ secrets.EMAIL_TO }}
           from: ${{ secrets.GMAIL_ADDRESS }}
           attachments: ${{ steps.find_report.outputs.report_path }},output/suspicious_master.csv,output/news_driven_master.csv
@@ -71,14 +134,35 @@ jobs:
           path: output/
           retention-days: 30
 
-      - name: Commit reports to repo
+      - name: Commit DB and reports to data branch (never main)
+        env:
+          DATA_BRANCH: ${{ github.event.inputs.target_branch || 'data' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add output/
-          git diff --staged --quiet || git commit -m "📊 Scan report $(date -u +%Y-%m-%d)"
-          git pull --rebase origin main || true
-          git push
+          if git ls-remote --exit-code --heads origin "$DATA_BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$DATA_BRANCH"
+            git worktree add -B "$DATA_BRANCH" /tmp/data-out "origin/$DATA_BRANCH"
+          else
+            git worktree add --detach /tmp/data-out
+            (cd /tmp/data-out && git checkout --orphan "$DATA_BRANCH" && git rm -rf .)
+          fi
+          mkdir -p /tmp/data-out/output
+          cp -f output/scanner.db /tmp/data-out/output/ 2>/dev/null || true
+          cp -f output/scanner.sql /tmp/data-out/output/ 2>/dev/null || true
+          cp -f output/*_master.csv /tmp/data-out/output/ 2>/dev/null || true
+          cp -f output/scan_*.html /tmp/data-out/output/ 2>/dev/null || true
+          (
+            cd /tmp/data-out
+            git add output/
+            if ! git diff --staged --quiet; then
+              git commit -m "Unexplained Movers scan & tracker $(date -u +%Y-%m-%d)"
+              git push origin "$DATA_BRANCH"
+            else
+              echo "No new changes to commit to $DATA_BRANCH."
+            fi
+          )
+          git worktree remove --force /tmp/data-out
 
       - name: Keep workflow active (prevent 60-day auto-disable)
         uses: gautamkrishnar/keepalive-workflow@v2
