@@ -12,12 +12,23 @@ from typing import List
 UNIVERSE_FILE = os.path.join(os.path.dirname(__file__), "data", "nifty500.csv")
 RANK_START = 210   # inclusive
 RANK_END = 500     # inclusive (NIFTY 500 covers up to rank 500)
+EQUITY_SERIES_ONLY = True      # keep series == "EQ" only
+EQUITY_ISIN_PREFIX = "INE"     # keep ordinary equity ISINs (INE*, type '01')
 
 # ── Scanner Thresholds ──────────────────────────────────────────────────────
 MIN_PCT_CHANGE = 4.0       # minimum price % change to flag (positive only)
 MAX_PCT_CHANGE = 15.0      # ignore moves > this % (likely circuit / operator pump)
-MIN_VOLUME_RATIO = 2.0     # current volume / 20-day avg volume
-VOLUME_HISTORY_DAYS = 30   # calendar days to fetch for computing 20-day avg volume
+MIN_VOLUME_RATIO = 2.0     # (today volume) / (expected volume vs 20-day avg)
+VOLUME_HISTORY_DAYS = 45   # calendar days to fetch for computing 20-day avg volume (>=21 trading days)
+INTRADAY_VOLUME_PROGRESS_FACTOR = 0.70  # expected share of full-day volume traded by 14:30 IST
+MIN_ADTV_INR = 50_000_000.0             # liquidity floor: 20-day ADTV >= Rs 5 Cr
+REPEAT_FLAG_SUPPRESSION_DAYS = 5        # suppress repeat flags for same symbol within N trading days
+
+# ── Branding & Legal Disclaimer ─────────────────────────────────────────────
+APP_NAME = "Unexplained Movers Scanner"
+DISCLAIMER_TEXT = (
+    "Statistical screen only. Not evidence of wrongdoing. Not investment advice."
+)
 
 # ── News Verification ──────────────────────────────────────────────────────
 NEWS_LOOKBACK_HOURS = 24   # search window for news articles

@@ -13,6 +13,9 @@ from jinja2 import Template
 import pandas as pd
 
 from config import (
+    APP_NAME,
+    DISCLAIMER_TEXT,
+    MIN_ADTV_INR,
     MIN_PCT_CHANGE,
     MIN_VOLUME_RATIO,
     OUTPUT_DIR,
@@ -34,7 +37,7 @@ HTML_TEMPLATE = Template("""<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Insider Activity Scanner — {{ scan_date }}</title>
+    <title>{{ app_name }} — {{ scan_date }}</title>
     <style>
         :root {
             --bg: #0f0f0f;
@@ -174,14 +177,14 @@ HTML_TEMPLATE = Template("""<!DOCTYPE html>
 </head>
 <body>
     <div class="container">
-        <h1>🔍 Insider Activity Scanner</h1>
+        <h1>🔍 {{ app_name }}</h1>
         <p class="subtitle">
             Scan Date: {{ scan_date }} &nbsp;|&nbsp;
-            Universe: Rank {{ rank_start }}–{{ rank_end }} &nbsp;|&nbsp;
-            Filters: ≥{{ min_pct }}% price, ≥{{ min_vol_ratio }}x volume
+            Universe: Rank {{ rank_start }}–{{ rank_end }} (EQ / INE*) &nbsp;|&nbsp;
+            Filters: ≥{{ min_pct }}% price, ≥{{ min_vol_ratio }}x vol, ADTV ≥₹{{ min_adtv_cr }} Cr
         </p>
 
-        <!-- Primary Scan Stats -->
+        <!-- Primary Scan Stats (Three-State) -->
         <div class="stats-bar">
             <div class="stat-card scanned">
                 <div class="label">Scanned</div>
@@ -192,23 +195,28 @@ HTML_TEMPLATE = Template("""<!DOCTYPE html>
                 <div class="value">{{ total_flagged }}</div>
             </div>
             <div class="stat-card suspicious">
-                <div class="label">Suspicious</div>
-                <div class="value">{{ num_suspicious }}</div>
+                <div class="label">NONE (Unexplained)</div>
+                <div class="value">{{ num_none }}</div>
+            </div>
+            <div class="stat-card flagged">
+                <div class="label">UNCLEAR</div>
+                <div class="value">{{ num_unclear }}</div>
             </div>
             <div class="stat-card newsdriven">
-                <div class="label">News Driven</div>
+                <div class="label">CATALYST</div>
                 <div class="value">{{ num_news_driven }}</div>
             </div>
         </div>
 
-        <!-- Suspicious Stocks Today -->
+        <!-- Unexplained / Unclear Movers Today -->
         <div class="section">
-            <h2>🔴 Suspicious Stocks — No Catalyst News <span class="badge badge-red">{{ num_suspicious }}</span></h2>
+            <h2>🔴 Unexplained &amp; Unclear Movers (NONE / UNCLEAR) <span class="badge badge-red">{{ num_suspicious }}</span></h2>
             {% if suspicious_stocks %}
             <table>
                 <thead>
                     <tr>
                         <th>#</th>
+                        <th>State</th>
                         <th>Symbol</th>
                         <th>Company</th>
                         <th>Industry</th>
@@ -216,12 +224,14 @@ HTML_TEMPLATE = Template("""<!DOCTYPE html>
                         <th>Change %</th>
                         <th>Volume</th>
                         <th>Vol Ratio</th>
+                        <th>Notes / Source</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for stock in suspicious_stocks %}
                     <tr>
                         <td>{{ loop.index }}</td>
+                        <td><strong>{{ stock.catalyst_state }}</strong></td>
                         <td><strong>{{ stock.symbol }}</strong></td>
                         <td>{{ stock.company }}</td>
                         <td>{{ stock.industry }}</td>
@@ -229,12 +239,13 @@ HTML_TEMPLATE = Template("""<!DOCTYPE html>
                         <td class="positive">+{{ stock.pct_change }}%</td>
                         <td>{{ stock.current_volume_fmt }}</td>
                         <td class="high-vol">{{ stock.volume_ratio }}x</td>
+                        <td class="news-cell">{{ stock.notes_preview }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% else %}
-            <div class="empty">No suspicious stocks found today. All movers have catalyst news explaining the move.</div>
+            <div class="empty">No unexplained movers found today. All movers have catalyst news explaining the move.</div>
             {% endif %}
         </div>
 
@@ -416,7 +427,7 @@ HTML_TEMPLATE = Template("""<!DOCTYPE html>
         </div>
 
         <div class="disclaimer">
-            ⚠️ <strong>Disclaimer:</strong> Statistical screen only. Not evidence of wrongdoing. Not investment advice.
+            ⚠️ <strong>Disclaimer:</strong> {{ disclaimer_text }}
             Forward returns are measured from next-day open to test realistic execution feasibility.
         </div>
     </div>
@@ -449,11 +460,23 @@ def generate_report(suspicious_df: pd.DataFrame,
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-    # Prepare suspicious stocks list
+    # Prepare unexplained / unclear movers list
     suspicious_stocks = []
+    num_none = 0
+    num_unclear = 0
     if not suspicious_df.empty:
         for _, row in suspicious_df.iterrows():
+            st = str(row.get("catalyst_state", "NONE")).upper()
+            if st == "UNCLEAR":
+                num_unclear += 1
+            else:
+                st = "NONE"
+                num_none += 1
+            hl = str(row.get("headlines", "") or "")
+            src = str(row.get("news_source", "") or "")
+            notes = f"{src}: {hl[:80]}" if hl else (src or "No catalyst found")
             suspicious_stocks.append({
+                "catalyst_state": st,
                 "symbol": row.get("symbol", ""),
                 "company": row.get("company", ""),
                 "industry": row.get("industry", "Unknown"),
@@ -461,6 +484,7 @@ def generate_report(suspicious_df: pd.DataFrame,
                 "pct_change": row.get("pct_change", 0),
                 "current_volume_fmt": _format_volume(int(row.get("current_volume", 0))),
                 "volume_ratio": row.get("volume_ratio", 0),
+                "notes_preview": notes,
             })
 
     # Prepare news-driven stocks list
@@ -486,14 +510,19 @@ def generate_report(suspicious_df: pd.DataFrame,
     resolved_flags = get_recent_resolved_flags(limit=15)
 
     html = HTML_TEMPLATE.render(
+        app_name=APP_NAME,
+        disclaimer_text=DISCLAIMER_TEXT,
         scan_date=timestamp.strftime("%d %b %Y, %I:%M %p IST"),
         rank_start=RANK_START,
         rank_end=RANK_END,
         min_pct=MIN_PCT_CHANGE,
         min_vol_ratio=MIN_VOLUME_RATIO,
+        min_adtv_cr=round(MIN_ADTV_INR / 1e7, 1),
         total_scanned=total_scanned,
         total_flagged=total_flagged,
         num_suspicious=len(suspicious_stocks),
+        num_none=num_none,
+        num_unclear=num_unclear,
         num_news_driven=len(news_driven_stocks),
         suspicious_stocks=suspicious_stocks,
         news_driven_stocks=news_driven_stocks,

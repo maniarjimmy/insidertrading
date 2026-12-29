@@ -417,6 +417,42 @@ def mark_flag_status(flag_id: int, status: str, db_path: Optional[str] = None) -
         conn.execute("UPDATE flags SET status = ? WHERE id = ?", (status, flag_id))
 
 
+def get_recently_flagged_symbols(days: int = 5,
+                                 as_of_date: Optional[str] = None,
+                                 db_path: Optional[str] = None) -> set:
+    """
+    Return set of non-control symbols flagged within the prior `days` trading days
+    (strictly before `as_of_date`, so same-day re-runs remain idempotent).
+    """
+    from datetime import date, timedelta
+    from holidays import is_trading_day, parse_date
+
+    ref_d = parse_date(as_of_date) if as_of_date else date.today()
+    cur = ref_d
+    remaining = days
+    while remaining > 0:
+        cur -= timedelta(days=1)
+        if is_trading_day(cur):
+            remaining -= 1
+    cutoff_d = cur
+    path = get_db_path(db_path)
+    if not os.path.isfile(path):
+        return set()
+    with get_connection(path) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT DISTINCT symbol
+            FROM flags
+            WHERE is_control = 0
+              AND scan_date >= ?
+              AND scan_date < ?
+            """,
+            (cutoff_d.isoformat(), ref_d.isoformat()),
+        )
+        return {r[0] for r in cursor.fetchall() if r[0]}
+
+
 def fetch_sources_last_modified() -> Dict[str, Optional[str]]:
     """
     Check and record Last-Modified headers for primary exchange data sources

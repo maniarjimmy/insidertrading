@@ -255,8 +255,10 @@ def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
         print(f"  [{count}/{total}] {symbol} ({company})...", end=" ")
 
         # 1. Primary Check: Official Exchange Filings (NSE + BSE fallback)
+        #    Uses existing classifier in filings.py as-is (zero rule changes).
         filings = fetch_corporate_filings(symbol, lookback_d, today_d)
-        mat_filings = [f for f in filings if f.get("is_material") == 1]
+        mat_filings = [f for f in filings if f.get("catalyst_state") == "CATALYST" and f.get("is_material") == 1]
+        unclear_filings = [f for f in filings if f.get("catalyst_state") == "UNCLEAR"]
 
         # Check pre-announcement radar
         radar = check_pre_announcement_radar(symbol, days_ahead=7)
@@ -269,6 +271,7 @@ def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
             news_results.append({
                 "yf_symbol": row.get("yf_symbol", f"{symbol}.NS"),
                 "has_catalyst_news": True,
+                "catalyst_state": "CATALYST",
                 "classification": "catalyst",
                 "headlines": best_f.get("text", ""),
                 "news_source": source_lbl,
@@ -282,20 +285,39 @@ def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
         news = check_news(company, symbol)
 
         if news["classification"] == "catalyst":
+            cat_state = "CATALYST"
             preview = news["catalyst_headlines"][0][:70]
             print(f"CATALYST (NEWS): {preview}...")
+        elif unclear_filings:
+            cat_state = "UNCLEAR"
+            preview = unclear_filings[0].get("text", "")[:70]
+            print(f"UNCLEAR (FILING): {preview}...")
         elif news["classification"] == "generic_only":
+            cat_state = "UNCLEAR"
             preview = news["generic_headlines"][0][:70]
-            print(f"GENERIC ONLY (suspicious): {preview}...")
+            print(f"UNCLEAR (GENERIC NEWS): {preview}...")
         else:
-            print("NO NEWS (suspicious)")
+            cat_state = "NONE"
+            print("NONE (no catalyst found)")
+
+        hl_str = (
+            " | ".join(news["catalyst_headlines"]) if news["catalyst_headlines"]
+            else (unclear_filings[0].get("text", "") if unclear_filings and cat_state == "UNCLEAR"
+                  else " | ".join(news["generic_headlines"]))
+        )
+        src_str = (
+            f"{unclear_filings[0].get('source', 'EXCHANGE')}_FILING"
+            if unclear_filings and cat_state == "UNCLEAR" and not news["catalyst_headlines"]
+            else (" | ".join(news["source"]) if news["source"] else "NO_NEWS")
+        )
 
         news_results.append({
             "yf_symbol": row.get("yf_symbol", f"{symbol}.NS"),
-            "has_catalyst_news": news["has_catalyst_news"],
-            "classification": news["classification"],
-            "headlines": " | ".join(news["catalyst_headlines"]) if news["catalyst_headlines"] else " | ".join(news["generic_headlines"]),
-            "news_source": " | ".join(news["source"]) if news["source"] else "NO_NEWS",
+            "has_catalyst_news": (cat_state == "CATALYST"),
+            "catalyst_state": cat_state,
+            "classification": news["classification"] if cat_state != "UNCLEAR" else "unclear",
+            "headlines": hl_str,
+            "news_source": src_str,
             "catalyst_count": len(news["catalyst_headlines"]),
             "generic_count": len(news["generic_headlines"]),
             "radar_event": radar.get("purpose", "") if radar else "",
@@ -307,17 +329,19 @@ def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
     news_df = pd.DataFrame(news_results)
     merged = flagged_df.merge(news_df, on="yf_symbol", how="left")
     merged["has_catalyst_news"] = merged["has_catalyst_news"].fillna(False)
+    merged["catalyst_state"] = merged["catalyst_state"].fillna("NONE")
     merged["classification"] = merged["classification"].fillna("no_news")
 
-    # Suspicious = no news OR only generic mentions
+    # Unexplained / non-catalyst = NONE or UNCLEAR (kept distinct via catalyst_state)
     suspicious = merged[~merged["has_catalyst_news"]].copy().reset_index(drop=True)
 
-    # News-driven = has real catalyst news
+    # Explained = CATALYST
     news_driven = merged[merged["has_catalyst_news"]].copy().reset_index(drop=True)
 
+    n_unclear = int((suspicious["catalyst_state"] == "UNCLEAR").sum()) if not suspicious.empty else 0
+    n_none = int((suspicious["catalyst_state"] == "NONE").sum()) if not suspicious.empty else 0
     print(f"\n[News] Classification complete:")
-    print(f"       SUSPICIOUS (no catalyst):  {len(suspicious)}")
-    print(f"       NEWS-DRIVEN (catalyst):    {len(news_driven)}")
+    print(f"       CATALYST: {len(news_driven)} | UNCLEAR: {n_unclear} | NONE: {n_none}")
 
     return suspicious, news_driven
 
