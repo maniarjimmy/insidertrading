@@ -15,3 +15,17 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Test & runtime outputs
+.pytest_cache/
+*.pkl
+output/*.db
+output/*.db-wal
+output/*.db-shm
+output/*.sql
+output/*.html
+output/*.log
+output/scan_*
+output/test_*
+output/cache/
+output/unexplained_master.csv

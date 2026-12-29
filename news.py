@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 import pandas as pd
 
 from config import NEWS_LOOKBACK_HOURS, NEWS_SEARCH_DELAY, NEWS_MAX_RESULTS
+from filings import check_pre_announcement_radar, classify_catalyst, fetch_corporate_filings
 
 
 # ── Keywords that indicate REAL catalysts (news explains the move) ──────────
@@ -95,43 +96,22 @@ GENERIC_KEYWORDS = [
 
 def _is_catalyst_headline(headline: str) -> bool:
     """
-    Analyze a headline to determine if it describes a real catalyst.
-    Returns True if the headline contains catalyst-level information.
+    Analyze a headline using the unified classifier from filings.py.
     """
-    hl = headline.lower()
-
-    # First check if it's clearly a generic/noise headline
-    for pattern in GENERIC_KEYWORDS:
-        if re.search(pattern, hl, re.IGNORECASE):
-            return False
-
-    # Then check if it contains real catalyst keywords
-    for pattern in CATALYST_KEYWORDS:
-        if re.search(pattern, hl, re.IGNORECASE):
-            return True
-
-    return False
+    state, is_mat, cat = classify_catalyst(desc=None, text=headline, source="news")
+    return state == "CATALYST"
 
 
 def _classify_headline(headline: str) -> str:
     """
-    Classify a headline into categories:
-    - 'catalyst': Real news that explains price movement
-    - 'generic': Watchlist, technical analysis, or noise
-    - 'unclear': Cannot determine — treat as non-catalyst
+    Classify a headline into 'catalyst', 'generic', or 'unclear'
+    using the unified classifier from filings.py.
     """
-    hl = headline.lower()
-
-    # Check generic first (these override catalyst keywords)
-    for pattern in GENERIC_KEYWORDS:
-        if re.search(pattern, hl, re.IGNORECASE):
-            return "generic"
-
-    # Check catalyst
-    for pattern in CATALYST_KEYWORDS:
-        if re.search(pattern, hl, re.IGNORECASE):
-            return "catalyst"
-
+    state, is_mat, cat = classify_catalyst(desc=None, text=headline, source="news")
+    if state == "CATALYST":
+        return "catalyst"
+    elif state == "NONE":
+        return "generic"
     return "unclear"
 
 
@@ -243,6 +223,27 @@ def check_news(company_name: str, symbol: str) -> dict:
     return result
 
 
+EXCHANGE_QUERY_DESC_TERMS = (
+    "clarification sought",
+    "reply to clarification",
+    "spurt in volume",
+    "news verification",
+    "clarification on price movement",
+    "clarification on spurt in volume",
+)
+
+
+def is_exchange_query(desc: str = "", text: str = "") -> bool:
+    """Return True if an exchange filing is a surveillance/clarification query."""
+    d_lc = (desc or "").strip().lower()
+    t_lc = (text or "").strip().lower()
+    if any(k in d_lc for k in EXCHANGE_QUERY_DESC_TERMS):
+        return True
+    if "sought clarification" in t_lc or "clarification sought" in t_lc:
+        return True
+    return False
+
+
 def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
     """
     Classify flagged stocks into:
@@ -261,9 +262,11 @@ def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
         return flagged_df.copy(), flagged_df.copy()
 
     total = len(flagged_df)
-    print(f"[News] Checking news for {total} flagged stocks...")
+    print(f"[News] Verifying filings & news for {total} flagged stocks...")
 
     news_results = []
+    today_d = datetime.now().date()
+    lookback_d = today_d - timedelta(days=2)
 
     for idx, row in flagged_df.iterrows():
         symbol = row["symbol"]
@@ -272,25 +275,99 @@ def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
 
         print(f"  [{count}/{total}] {symbol} ({company})...", end=" ")
 
+        # 1. Primary Check: Official Exchange Filings (NSE + BSE fallback)
+        #    Check EXCHANGE_QUERY first so surveillance queries are never counted as CATALYST.
+        filings = fetch_corporate_filings(symbol, lookback_d, today_d)
+        query_filings = [
+            f for f in filings
+            if is_exchange_query(f.get("desc", "") or f.get("category", ""), f.get("text", ""))
+        ]
+        non_query_filings = [
+            f for f in filings
+            if not is_exchange_query(f.get("desc", "") or f.get("category", ""), f.get("text", ""))
+        ]
+        mat_filings = [f for f in non_query_filings if f.get("catalyst_state") == "CATALYST" and f.get("is_material") == 1]
+        unclear_filings = [f for f in non_query_filings if f.get("catalyst_state") == "UNCLEAR"]
+
+        # Check pre-announcement radar
+        radar = check_pre_announcement_radar(symbol, days_ahead=7)
+
+        if query_filings:
+            qf = query_filings[0]
+            q_desc = qf.get("text", "")[:70]
+            source_lbl = f"{qf.get('source', 'EXCHANGE')}_FILING"
+            print(f"EXCHANGE_QUERY ({source_lbl}): {q_desc}...")
+            news_results.append({
+                "yf_symbol": row.get("yf_symbol", f"{symbol}.NS"),
+                "has_catalyst_news": False,
+                "catalyst_state": "EXCHANGE_QUERY",
+                "classification": "exchange_query",
+                "headlines": qf.get("text", ""),
+                "news_source": source_lbl,
+                "catalyst_count": 0,
+                "generic_count": len(filings),
+                "radar_event": radar.get("purpose", "") if radar else "",
+            })
+            continue
+
+        if mat_filings:
+            best_f = mat_filings[0]
+            cat_desc = best_f.get("text", "")[:70]
+            source_lbl = f"{best_f.get('source', 'EXCHANGE')}_FILING"
+            print(f"CATALYST ({source_lbl}): {cat_desc}...")
+            news_results.append({
+                "yf_symbol": row.get("yf_symbol", f"{symbol}.NS"),
+                "has_catalyst_news": True,
+                "catalyst_state": "CATALYST",
+                "classification": "catalyst",
+                "headlines": best_f.get("text", ""),
+                "news_source": source_lbl,
+                "catalyst_count": len(mat_filings),
+                "generic_count": len(filings) - len(mat_filings),
+                "radar_event": radar.get("purpose", "") if radar else "",
+            })
+            continue
+
+        # 2. Secondary Check: Google News RSS
         news = check_news(company, symbol)
 
         if news["classification"] == "catalyst":
+            cat_state = "CATALYST"
             preview = news["catalyst_headlines"][0][:70]
-            print(f"CATALYST: {preview}...")
+            print(f"CATALYST (NEWS): {preview}...")
+        elif unclear_filings:
+            cat_state = "UNCLEAR"
+            preview = unclear_filings[0].get("text", "")[:70]
+            print(f"UNCLEAR (FILING): {preview}...")
         elif news["classification"] == "generic_only":
+            cat_state = "UNCLEAR"
             preview = news["generic_headlines"][0][:70]
-            print(f"GENERIC ONLY (suspicious): {preview}...")
+            print(f"UNCLEAR (GENERIC NEWS): {preview}...")
         else:
-            print("NO NEWS (suspicious)")
+            cat_state = "NONE"
+            print("NONE (no catalyst found)")
+
+        hl_str = (
+            " | ".join(news["catalyst_headlines"]) if news["catalyst_headlines"]
+            else (unclear_filings[0].get("text", "") if unclear_filings and cat_state == "UNCLEAR"
+                  else " | ".join(news["generic_headlines"]))
+        )
+        src_str = (
+            f"{unclear_filings[0].get('source', 'EXCHANGE')}_FILING"
+            if unclear_filings and cat_state == "UNCLEAR" and not news["catalyst_headlines"]
+            else (" | ".join(news["source"]) if news["source"] else "NO_NEWS")
+        )
 
         news_results.append({
             "yf_symbol": row.get("yf_symbol", f"{symbol}.NS"),
-            "has_catalyst_news": news["has_catalyst_news"],
-            "classification": news["classification"],
-            "headlines": " | ".join(news["catalyst_headlines"]) if news["catalyst_headlines"] else " | ".join(news["generic_headlines"]),
-            "news_source": " | ".join(news["source"]) if news["source"] else "",
+            "has_catalyst_news": (cat_state == "CATALYST"),
+            "catalyst_state": cat_state,
+            "classification": news["classification"] if cat_state != "UNCLEAR" else "unclear",
+            "headlines": hl_str,
+            "news_source": src_str,
             "catalyst_count": len(news["catalyst_headlines"]),
             "generic_count": len(news["generic_headlines"]),
+            "radar_event": radar.get("purpose", "") if radar else "",
         })
 
         if count < total:
@@ -299,23 +376,20 @@ def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
     news_df = pd.DataFrame(news_results)
     merged = flagged_df.merge(news_df, on="yf_symbol", how="left")
     merged["has_catalyst_news"] = merged["has_catalyst_news"].fillna(False)
+    merged["catalyst_state"] = merged["catalyst_state"].fillna("NONE")
     merged["classification"] = merged["classification"].fillna("no_news")
 
-    # Suspicious = no news OR only generic mentions
+    # Unexplained / non-catalyst = NONE or UNCLEAR (kept distinct via catalyst_state)
     suspicious = merged[~merged["has_catalyst_news"]].copy().reset_index(drop=True)
 
-    # News-driven = has real catalyst news
+    # Explained = CATALYST
     news_driven = merged[merged["has_catalyst_news"]].copy().reset_index(drop=True)
 
+    n_query = int((suspicious["catalyst_state"] == "EXCHANGE_QUERY").sum()) if not suspicious.empty else 0
+    n_unclear = int((suspicious["catalyst_state"] == "UNCLEAR").sum()) if not suspicious.empty else 0
+    n_none = int((suspicious["catalyst_state"] == "NONE").sum()) if not suspicious.empty else 0
     print(f"\n[News] Classification complete:")
-    print(f"       SUSPICIOUS (no catalyst):  {len(suspicious)}")
-    print(f"       NEWS-DRIVEN (catalyst):    {len(news_driven)}")
-
-    # Detail breakdown
-    no_news_count = len(merged[merged["classification"] == "no_news"])
-    generic_only_count = len(merged[merged["classification"] == "generic_only"])
-    print(f"         - No news at all:        {no_news_count}")
-    print(f"         - Generic mentions only:  {generic_only_count}")
+    print(f"       EXCHANGE_QUERY: {n_query} | CATALYST: {len(news_driven)} | UNCLEAR: {n_unclear} | NONE: {n_none}")
 
     return suspicious, news_driven
 
