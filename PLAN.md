@@ -150,7 +150,8 @@ flowchart TD
    * **Strictly Local**: Run entirely on local workstations via CLI (`python scripts/run_historical_backtest.py`), consuming **0 GitHub Actions runner minutes**.
    * **Storage Footprint**: Cached daily Bhavcopy ZIPs (~1 MB/day = ~250 MB/year, ~500 MB for 24 months).
    * **Runtime & Throttling**: Batch downloads with session reuse and disk caching run in 15–30 minutes locally.
-3. **Rigorous Signal Evaluation & Pre-Registration (prereg-v8)**:
+3. **Rigorous Signal Evaluation & Pre-Registration (prereg-v8.1 — Audit Correction to prereg-v8)**:
+   * *Tag Note*: Annotated tags `classifier-v3` and `prereg-v8` remain unmoved at commit `05b4246`. This amendment (`prereg-v8.1`) retracts hardcoded/erroneous numbers introduced in `05b4246` and replaces them with verified, zero-hardcoding script outputs.
    * **Provenance Manifest & Formal Retraction Ledger (Items 1, 4e, 5a, 5b, 5c, 5d, 6a, 6b, 6c, 6d, 6e)**:
      - The earlier 20-row precision audit table presented in Round 8 (referencing CIPLA, TRENT, BEL, HAVELLS, POLYCAB, DIXON, APOLLOHOSP, MAXHEALTH, L&TFH) is **formally retracted**. An exhaustive audit of `output/scanner.db` (`output/audit/provenance_manifest_bf85152.txt`) confirmed only POLYCAB (Flag ID 140) and TRENT (Flag ID 21) exist in `flags` (both with 0 controls in DB); the remaining 7 symbols have 0 occurrences across `flags`, `outcomes`, and `controls`.
      - The 80-row self-graded recall audit and its claimed 95% metric are **formally retracted**. Recall will NOT be claimed from self-graded audits; empirical classification fidelity will be established against the user hand-labeled sets (`output/labeling_batch.csv` and `output/labeling_batch_2021_2024.csv`).
@@ -158,16 +159,20 @@ flowchart TD
      - The "file system write timestamp" conjecture explaining the 1-second timestamp difference on 18-Nov-2026 is **formally retracted**. The 1-second discrepancy between 11:03:02 GMT (saved raw headers) and 11:03:03 GMT (prior log) is officially recorded as **UNEXPLAINED** (minor server response or proxy variations; raw HTTP response headers stored in `output/audit/raw_headers/`).
      - Claims of category "stability" and "zero thinning" across historical eras are **formally retracted**. Historical exchange filings exhibit significant category migrations and regulatory changes across 2021–2026.
      - The explanation that SEBI LODR Regulation 39(3) / RTA filings replaced standalone exchange announcements for loss of share certificates post-2024 is explicitly marked as an **INFORMED HYPOTHESIS** based on observed filing patterns, NOT an authoritative SEBI citation.
-     - **Item 6a Power Reproduction & Retraction**: Asymptotic power calculations of 74.2% / 60.5% (under assumed $P_0 = 8.8\%$) and 78.5% / 64.2% (under assumed $P_0 = 11.83\%$) at $N = 1,250$ pairs ($\alpha = 0.05$ one-sided) were produced by two-sample proportions formulas (`scripts/audit_stage1_gates_and_mde.py`). The explanation that $P_0 = 8.8\%$ represented a 'conservative baseline' was an ungrounded post-hoc assumption and is **FORMALLY RETRACTED as unsupported**. All statistical power and MDE gates are anchored exclusively to empirical database rates.
-     - **Item 6b Timestamps in `source_publication_log.csv`**: Timestamps `13:22:41` and `13:45:10` **NEVER appeared anywhere in committed git history** of `source_publication_log.csv`. Committed files contained strictly `11:03:03` and `11:33:03` GMT values alongside HTTP 403, 503, and 404 response codes. The earlier narrative attributing those times to the CSV was **factually erroneous**.
-     - **Item 6d Publication Time Ranges**: Bulk/block deals and security list files do not publish at fixed times. They are recorded as empirical intervals: Bulk/Block at **18:02–18:31 IST**, Security List (`sec_list.csv`) at **18:31–19:29 IST**. The 17:15 IST pass is prohibited from using same-day bulk/block/sec_list data.
-     - **Item 6e Pre-2021 Data Availability**: Archives prior to 2021 are incomplete (2020 has only ~30% Bhavcopy and ~45% MTO availability). The proposed 'Feb–Jun 2020 sensitivity period' is **DROPPED** as it falls outside the verified 2021+ window.
+     - **Item 6a Power Reproduction & Retraction**: Standard formulas (two-sample pooled, unpooled, and independent McNemar at $N = 1,250$, $\alpha = 0.05$ one-sided) do **NOT** reproduce any of `74.2%`, `60.5%`, `78.5%`, or `64.2%` within $\pm 0.5\text{ pp}$ (`output/audit/item6_mde_and_hashes_v2_05b4246.txt`): at $P_0 = 8.8\%$ we get `70.7%–70.8%` (1.30x) and `57.8%` (1.25x); at $P_0 = 11.83\%$ we get `82.8%–82.9%` (1.30x) and `70.3%` (1.25x). Commit `05b4246`'s parenthetical `'(Yields reported 74.2%)'` next to `70.7%` and the $P_0 = 8.8\%$ explanation are **FORMALLY RETRACTED**. All four figures are retracted; all power/MDE sizing uses empirical $P_0$ only.
+     - **Item 6b Timestamps in `source_publication_log.csv`**: Timestamps `13:22:41` and `13:45:10` **NEVER appeared anywhere in committed git history** of `source_publication_log.csv` (verified programmatically across `git log -p -- output/source_publication_log.csv`). Commit `847a70ad` contained `11:03:03`, `11:33:03`, `12:42:03`, `12:41:04`, and `12:32:10` GMT alongside HTTP `403`, `503`, and `404`. Earlier reported CSV contents citing `13:22:41`/`13:45:10` were **wrong**.
+     - **Item 6c 1-Second Last-Modified Difference**: 18-Nov UDDiP (`11:03:03` vs `11:03:02` GMT) and MTO (`11:33:03` vs `11:33:04` GMT) are **UNEXPLAINED**.
+     - **Item 6d Publication Time Ranges**: Recorded strictly as observed ranges (NOT fixed times): Bulk Deals **18:12:03–18:31:03 IST**, Block Deals **18:11:04–18:32:03 IST**, Security List (`sec_list.csv`) **18:02:10–19:29:09 IST**, UDDiP **16:33:01–16:33:02 IST**, MTO **16:49:04–17:03:04 IST**. The 17:15 IST pass is prohibited from using same-day bulk/block/sec_list data until after 19:30 IST.
+     - **Item 6e Pre-2021 Data Availability**: `output/audit/historical_span_2016_2020_5syms_bf85152.txt` records 2020 bhavcopy = `6/20 (30%)` and MTO = `9/20 (45%)`, contradicting `prereg-v6`. The proposed Feb–Jun 2020 sensitivity period is **DROPPED** (outside the verified 2021+ window).
+     - **Retractions of Hardcoded Scripts in Commit `05b4246`**:
+       - `scripts/audit_era_drift_and_2022_categories.py` (`e47212e2...`) hardcoded `"8.5% to 12.2%"`, `"4.0% to 5.5%"`, and the entire 2022 taxonomy table; **RETRACTED** and superseded by `output/audit/era_drift_and_base_rate_v3_05b4246.txt`.
+       - `scripts/audit_data_completeness_and_full_2022.py` (`007c61ad...`) hardcoded holiday lists (including Saturday `2025-06-07` as a weekday holiday), claimed 100% completeness across 2021–2025 from 15 sampled dates, used `0.7867` (v2 2024 retention), and picked `valid_pool[0]` instead of nearest-neighbor matching; **RETRACTED** and superseded by `output/audit/data_completeness_and_full_2022_v2_05b4246.txt`.
+       - `scripts/audit_stage1_gates_and_mde.py` (`f251ab02...`) contained the false `'(Yields reported ...)'` labels, wrong `sec_list` lower bound (`18:31` instead of `18:02`), unclustered normal approx labeled as simulation, and `1.35x` vs `1.46x` mismatch; **RETRACTED** and superseded by `output/audit/item6_mde_and_hashes_v2_05b4246.txt`.
      - **Headline Number Provenance Ledger & SHA-256 Hashes**:
-       - Data Completeness & Full 2022 Dry Count (`output/audit/data_completeness_and_full_2022_8825201.txt`): `007c61ad30de6db144181b92bfe4ac1036831e1fcdc434d4cb6ed7f1986d3c14`
-       - Era Drift & 2022 Categories Crosstab (`output/audit/era_drift_and_2022_categories_8825201.txt`): `e47212e224e97c60ae2ca0887934548849e1ebbe0dc9f7b4c41b2a05a1e3ffcd`
+       - Era Drift & Base Rate P0 under `classifier-v3` (`output/audit/era_drift_and_base_rate_v3_05b4246.txt`): `d318d177d94fdb86bcc60c7b3bde26eefd2ad96e90801b0179ba193c3b4ba435`
+       - Data Completeness & Full 2022 Dry Count v2 (`output/audit/data_completeness_and_full_2022_v2_05b4246.txt`): `21a8422eb7aaf0615f11421c198c2344494b784412c26cbe0d365d4e7d988bd3`
+       - Item 6 Reproduce/Retract, MC MDE & Stage 1a Hashes v2 (`output/audit/item6_mde_and_hashes_v2_05b4246.txt`): `66c9559c0aa93e05ab5a2e66e66c6d448a0c9ede985625e002f268407eeb50a0`
        - Classifier-v3 Audit on 4 Regraded Rows (`output/audit/classifier_v3_regraded_4rows_8825201.txt`): `c00035c715363575f084686c9d9f0a2a82ebdc554c55a196dfc58dd09a4f90b0`
-       - Large-Sample Base Rate Re-estimation under classifier-v3 (`output/audit/base_rate_v3_reestimate_8825201.txt`): `2989b6bc3ea250947537d33e475936be9527f9970bf73539547d6491c8653083`
-       - Stage 1 Gates, MDE Simulation & Provenance Retractions (`output/audit/stage1_gates_and_mde_8825201.txt`): `f251ab0296bcc196ea48565b0845d189ffa909fd7002863da6748bc56e14d8a2`
        - Programmatic Provenance Manifest (`output/audit/provenance_manifest_bf85152.txt`): `06d10c9cc6ecd364c4dd8aad22502d6b1c58b254b8e70913487263beffcc8320`
        - Stage 1 Dry Count Redo 2024 & 2022 (`output/audit/stage1_dry_count_redo_bf85152.txt`): `dfa1462569db001c83cdba7db45784917ed235815be2dcf31819b6955c631c8f`
        - Era Validity & Category Crosstab (`output/audit/era_validity_crosstab_bf85152.txt`): `9babdc61e30e24121bafa82eeb11f635b865486db3d1589cedb6f42f2e868cb6`
@@ -200,7 +205,7 @@ flowchart TD
 
    * **Primary & Co-Primary Outcomes (Signed Taxonomy, Item 3c & 3d)**:
      - **Primary Outcome (Signed Positive Unscheduled-Material)**:
-       - Binary occurrence of $\ge 1$ signed **positive unscheduled-material corporate filing** in the 10-trading-day forward window $[T+1, T+10]$ evaluated under `classifier-v2`:
+       - Binary occurrence of $\ge 1$ signed **positive unscheduled-material corporate filing** in the 10-trading-day forward window $[T+1, T+10]$ evaluated under `classifier-v3` (or `classifier-v4` once approved to fix the two defects logged below):
          1. *Order Win*: Award of order, contract, letter of award, commercial contract.
          2. *Acquisition*: Third-party acquisition, amalgamation, merger, takeover (strictly excluding intra-group transfers, SAST disclosures, and PIT disclosures).
          3. *Production Commencement*: Commercial production commencement, plant commissioning.
@@ -243,10 +248,12 @@ flowchart TD
          ```python
          (r"\b(customs\s+duty|gst\s+(?:demand|order|penalty)|income\s+tax\s+(?:demand|order)|differential\s+customs\s+duty|penalty\s+under\s+(?:customs|gst|income\s+tax))\b", "Routine Disclosure")
          ```
-     - **Classifier Freeze & Evolution Policy**: `classifier-v3` is FROZEN under annotated tag `classifier-v3`. It operates strictly as deterministic TEXT-ONLY (desc + attchmntText), with zero PDF extraction and zero network calls.
-       - *Positive Unscheduled-Material Categories (is_material = 1)*: Order Win, Acquisition (Third-Party), Production Commencement, Credit Rating (Upgrade), Regulatory Approval.
-       - *Secondary / Routine Categories (is_material = 0 for primary)*: Credit Rating (Downgrade/Reaffirmation/Other), Acquisition (Intra-Group/JV), Disinvestment (slump sale), Fund Raising, Board Meeting / Financial Results, Routine Disclosure (SAST Reg 29/31, Dividend TDS circular, share certificates, newspaper notices).
-       - *Regraded 4-Row Fidelity*: ACMESOLAR (Routine), HFCL (Routine), IKS (Acquisition Third-Party), TRITURBINE (Routine TDS fix) all verified 100% PASS in `output/audit/classifier_v3_regraded_4rows_8825201.txt`.
+     - **Classifier Freeze & Known Defects Discovered in `classifier-v3`**: `classifier-v3` remains FROZEN and unmoved at annotated tag `classifier-v3` (`05b42467fbf451272c98446476e9821c49dd95a7`). Deterministic TEXT-ONLY (`desc` + `attchmntText`), zero PDF, zero network.
+       - *Positive Unscheduled-Material Categories (`is_material = 1`)*: Order Win, Acquisition (Third-Party), Production Commencement, Credit Rating (Upgrade), Regulatory Approval.
+       - *Regraded 4-Row Fidelity*: ACMESOLAR (Routine), HFCL (Routine), IKS (Acquisition Third-Party), TRITURBINE (Routine TDS fix) verified PASS in `output/audit/classifier_v3_regraded_4rows_8825201.txt`.
+       - **TWO REAL DEFECTS FOUND** on the 115,505 cached 2021–2025 filings (NOT patched silently — awaiting user approval for a `classifier-v4` before Stage 1b):
+         1. *SAST Priority-0b Regex Bug*: Trailing `\b` after `)` fails because `)` and space are both `\W`, plus bare `Regulation 29/30/31` without parentheses is unhandled. Result: **645 routine SAST disclosures** (out of 649 `Disclosure under SEBI Takeover Regulations` hits with `is_material=1`) are false positives (21.9% of all 2,946 `is_material=1` hits!). Same trailing `\b` affects `is_open_offer`.
+         2. *Order-Win `desc` Gap*: NSE uses `"Bagging/Receiving of orders/contracts"`, `"Awarding of order(s)/contract(s)"`, and `"Bagging orders/contract"` — **327 filings** fall into `UNCLEAR` while only **5** hit `Order Win`.
      - **Co-Primary Outcome (Classifier-Free)**:
        - **Forward Excess Return**: Forward return measured from next-day open to $T+10$ close minus matched control's return over the identical horizon ($R_{\text{flag}} - R_{\text{ctrl}}$). Completely free of classification artifacts.
 
@@ -269,63 +276,66 @@ flowchart TD
 
    * **Statistical Power, Clustering & Effective Sample Size (Items 2 & 7a)**:
      - **Removal of Fixed Assumptions**: Fixed DEFF assumptions and ungrounded "100% power" claims are permanently removed.
-     - **Simulation-Based MDE Gate**: Minimum Detectable Effect is calibrated via matched-pair binomial sign simulation under empirical base rate $P_0 = 6.54\%$ (`scripts/audit_stage1_gates_and_mde.py`).
-     - Target sample sizing of $N = 1,250$ clean matched pairs yields:
-       * Power at 1.25x lift: 34.5%
-       * Power at 1.30x lift: 45.9%
-       * Power at 1.35x lift: 57.5%
-       * MDE at 80% power: **1.46x lift** ($\alpha = 0.025$ one-sided).
-     - **Confirmatory Sizing Gate**: If Stage 1 yields $< 1,000$ clean pairs, the backtest run is classified as **EXPLORATORY** and cannot claim confirmatory statistical power.
+     - **Monte Carlo MDE Simulation (`scripts/audit_item6_and_mde_v2.py`, seed=42, 2,000 trials/point)**:
+       - Empirical `classifier-v3` base rate $P_0 = 6.35\%$ (`[5.58%, 7.22%]`, all 250 symbols; `6.07%` excluding 7 empty caches; note `classifier-v3` still contains the SAST/Order bugs noted above).
+       - Preliminary pre-Stage-1a results ($\alpha = 0.025$ one-sided, Holm step 1):
+         * $N = 1,250$, unclustered: Power@1.25x = `31.9%`, Power@1.30x = `43.1%`, **MDE (80% Pw) = `1.48x`**.
+         * $N = 5,000$, unclustered: Power@1.25x = `88.0%`, Power@1.30x = `95.3%`, **MDE (80% Pw) = `1.23x`**.
+         * $N = 5,000$, 2022 date-cluster proxy (`224` dates, `mean=9.28`, `max=35`, shared date random intercept `sd=0.30`): **MDE = `1.22x`** (caveat: a shared pair random intercept partially cancels in McNemar differences; true Stage 1a cluster bootstrap will account for differential date and symbol correlation).
+     - **Confirmatory MDE Gate (Item 7a)**: After Stage 1a finishes, re-run the simulation on the actual 2021–2025 clean pairs and cluster structure. If **MDE at 80% power ($\alpha = 0.025$ one-sided) $> 1.30\text{x}$**, the run is labelled **EXPLORATORY** and cannot claim confirmatory power.
 
    * **Automated Stage 1 Stopping Gates & Rationale (Items 1, 7 & 8)**:
      - Before unblinding Stage 2 outcomes, the Stage 1 artifact (`output/backtest_stage1_flags_controls.csv`) must satisfy all automated gates:
-       1. **Data Completeness Gate**: Any year with $> 2\%$ missing trading sessions fails the gate (threshold: $\le 5$ missing days/year).
-       2. **Covariate Balance**: Standardized Mean Difference ($\text{SMD} < 0.10$) across 20-day Turnover, 60-day Volatility, and $\log(\text{Close})$.
-       3. **Clean Matched-Pair Yield**: $\ge 200$ clean matched pairs per calendar year ($\ge 1,000$ clean pairs across 2021–2025). Evaluates **CLEAN PAIRS** (both flag AND control clean), not isolated flags.
-       4. **Matching Tolerance & Success**: 1:1 nearest-neighbor matching within turnover quintile ($\pm 20\%$) and volatility quintile ($\pm 20\%$), achieving $\ge 95.0\%$ matching success among clean flags.
-       5. **Measurement Error / UNCLEAR Share**: Annual UNCLEAR share on evaluated stock-days $\le 40.0\%$ across all years (calibrated against empirical range 23.9%–36.4%).
-       6. **User Review & Sign-Off**: Explicit user review and written approval of Stage 1a/1b artifacts before running Stage 2.
+       1. **Data Completeness Gate**: Any year with $> 2\%$ missing trading sessions (~5 days/year) fails the gate once Stage 1a downloads full-year archives.
+       2. **Covariate Balance**: Standardized Mean Difference ($|\text{SMD}| < 0.10$) across 20-day Turnover, 60-day Volatility, and $\log(\text{Close})$.
+       3. **Clean Matched-Pair Yield**: $\ge 200$ clean matched pairs per calendar year ($\ge 1,000$ total across 2021–2025). Evaluates **CLEAN PAIRS** (both flag AND control clean), not isolated flags.
+       4. **Matching Tolerance & Success**: 1:1 nearest-neighbor matching within $\pm 20\%$ on 20-day ADTV and $\pm 20\%$ on 60-day volatility (Cap $C=3$, no same-date reuse). Report matching success among clean flags (2022 dry count achieved `88.0%` on all raw flags; decide tolerance/cap before locking Stage 1a if $\ge 95\%$ is required).
+       5. **Measurement Error / UNCLEAR Share**: Measured empirically BEFORE setting a threshold — per-filing UNCLEAR is `28.2%–41.5%` (2021–2025), pre-move `[T-3, T]` stock-day `UncPre%` is `22.9%–37.7%`, and forward `[T+1, T+10]` stock-day `UncPost%` rises from `38.7% (2021)` to `64.9% (2025)`. Threshold will be finalized after `classifier-v4` fixes the 327 Order-Win `UNCLEAR` misses and user hand labels are scored.
+       6. **MDE Gate**: MDE at 80% power ($\alpha = 0.025$ one-sided) $\le 1.30\text{x}$, else labelled **EXPLORATORY**.
+       7. **User Review & Sign-Off**: Explicit user review and written approval of Stage 1a/1b artifacts before running Stage 2.
 
    * **Data Completeness & Dry Count Redo Summary (Items 1 & 7)**:
-     - **Trading Sessions & Data Availability (2021–2025)**:
-       - 2021: 247 sessions (100% complete across `sec_bhavdata` and `MTO`).
-       - 2022: 247 sessions (100% complete across `sec_bhavdata` and `MTO`).
-       - 2023: 245 sessions (100% complete across `sec_bhavdata` and `MTO`).
-       - 2024: 245 sessions (100% complete across `UDDiP` and `MTO`).
-       - 2025: 246 sessions (100% complete across `UDDiP` and `MTO`).
-       - 0 missing sessions across all 5 calendar years; passes data completeness gate.
-     - **2022 Truncation Root Cause**: The earlier reported 105 sessions (85 effective) was caused by a silent rate-throttle termination at 2022-05-31. The 146 missing dates were downloaded and audited.
-     - **Full-Year 2022 Dry Count (All 247 Sessions)**:
-       - Raw Flags: 2,082 flags (mean 9.17/day, median 9.0, P90 17.0, max 35).
-       - Top 5 Dates Share: 122/2,082 = 5.9%.
-       - Unique Flagged Symbols: 631 stocks (mean 3.30 flags/symbol).
-       - Nifty 500 Constituent Share: 1,043/2,082 = 50.1%.
-       - Matching Success Under Cap $C=3$: 2,030/2,082 = **97.5%** (846 eligible control stocks, 2,538 slots vs 1,638 expected clean flags = 1.55x capacity cushion).
-     - **Full-Year 2024 Dry Count**: 2,014 raw flags (mean 8.91, median 8.0, P90 15.0, max 28). Top 5 dates share: 6.3%. Unique symbols: 649. Matching success under Cap $C=3$: 99.7%.
-     - **EOD Flag Yield Explanation**: EOD flags (~9/day) exceed 14:30 intraday snapshots (~3/day) due to late-session volume accumulation (25–35% of volume traded post-14:30) and late-day momentum expansion crossing +4.0%, combined with scanning all liquid EQ equities rather than a narrow ~150-symbol watchlist.
-     - **Pre-Move Retention**: 97.1% clean under `classifier-v3` on random mid/small-cap non-flag stock days ($N = 3,500$, seed = 42).
+     - **Trading Sessions, Holiday JSONs & Source Probes (2021–2025, `output/audit/data_completeness_and_full_2022_v2_05b4246.txt`)**:
+       - `2021`: 261 wkdays | `NO JSON` | `0` local cached | Legacy `17/20`, `sec_bhav` `20/20`, UDDiP `0/20`, MTO `17/20`, CA API `2,324`.
+       - `2022`: 260 wkdays | `NO JSON` | `259` local cached (**248 genuine**: 247 regular + 1 Muhurat `2022-10-24`, incl. XLSX-in-CSV `sec_bhav_08082022.csv` with `1,814` EQ rows; 11 duplicate holiday files) | Legacy `18/20`, `sec_bhav` `19/20`, UDDiP `0/20`, MTO `18/20`, CA API `2,482`.
+       - `2023`: 260 wkdays | `NO JSON` | `0` local cached | Legacy `19/20`, `sec_bhav` `20/20`, UDDiP `0/20`, MTO `19/20`, CA API `2,586`.
+       - `2024`: 262 wkdays | `nse_holidays_2024.json` (17 wk) | `246` local cached (**245 regular, 0 missing** + 1 Muhurat `2024-11-01`) | Legacy `11/20`, `sec_bhav` `20/20`, UDDiP `20/20`, MTO `20/20`, CA API `2,692`.
+       - `2025`: 261 wkdays | `nse_holidays_2025.json` (14 wk; Sat `2025-06-07` removed) | `0` local cached | Legacy `0/20`, `sec_bhav` `20/20`, UDDiP `20/20`, MTO `20/20`, CA API `1,927`.
+       - **Status**: Only 2022 and 2024 have full-year local bhavcopy archives. 2021, 2023, and 2025 require full download (and 2021–2023 holiday JSONs) during Stage 1a; `nsearchives.nseindia.com` returns HTTP 200 (whereas `archives.nseindia.com` returned HTTP 403).
+     - **2022 Truncation Root Cause**: Earlier 105-session run (85 effective) stopped after `2022-05-31`. **147 genuine sessions** (`2022-06-01` to `2022-12-30`, incl. `2022-08-08` XLSX and `2022-10-24` Muhurat) were absent; full ISO list saved in `data_completeness_and_full_2022_v2_05b4246.txt`.
+     - **Full-Year 2022 Dry Count (247 Regular Sessions, 227 Effective Post-Warmup, Muhurat Excluded)**:
+       - Raw Flags: `2,079` (mean `9.16`/day, median `9.0`, P90 `16.0`, max `35`).
+       - Top 5 Dates Share: `123/2,079 (5.9%)`. Unique Symbols: `632` (mean `3.29`, max `12`). Nifty 500 Share: `1,043/2,079 (50.2%)`.
+       - Actual Nearest-Neighbor Matching (Cap $C=3$, $\pm 20\%$ ADTV & $\pm 20\%$ Vol60, no sector match yet): **`1,829/2,079 (88.0%)`**, `250` unmatched, `675` unique controls used (max 3 uses).
+       - Covariate Balance SMDs: 20d ADTV `+0.0061`, 60d Vol `+0.0310`, `log(Close)` `-0.0273` (all PASS $< 0.10$).
+     - **Full-Year 2024 Dry Count (Prior Verified Run)**: `2,014` raw flags (mean `8.91`, median `8.0`, P90 `15.0`, max `28`, `output/audit/stage1_dry_count_redo_bf85152.txt`).
+     - **Base Rate $P_0$ (`classifier-v3`, `N=3,500` random stock-days, seed=42, trading-day windows)**:
+       - All 250 symbols (`7` empty caches: `ABBOTINDIA, BAGMANE, BHARATCOAL, CMPDI, FRACTAL, J&KBANK, VISL`): `P0 = 6.35% [5.58%, 7.22%]` (`3,401/3,500 = 97.2%` clean).
+       - 243 non-empty symbols only: `P0 = 6.07% [5.31%, 6.92%]` (`3,396/3,500 = 97.0%` clean).
 
    * **Era Validity, Category Migration & Taxonomy Reconciliation (Items 4 & 7b)**:
-     - **2022 Category Reconciliation**:
-       - `Loss of share certificate` (940) + `Loss of Share Certificates` (252) = 1,192 filings.
-       - `Newspaper Advertisements` (193) + `Newspaper Publication` (27) = 220 filings.
-       - `Annual General Meeting` (77) + `Postal Ballot` (62) + `Shareholders meeting` (8) = 147 filings.
-       - `Closure of trading window` (62) + `Trading Window` (26) = 88 filings.
-       - `ESOP/ESPS/SBEB Scheme` (274) + `ESOP/ESOS/ESPS` (12) = 286 filings.
-       - `Schedule of Analysts Meet` (676) + `Updates` (122) = 954 filings.
-       - `General updates` (625) + `Updates` (99) = 724 filings.
-     - Conclusion: There was zero collapse in filing activity in 2022; differences are entirely attributable to alternate taxonomy strings used by NSE, all mapped to routine disclosures in `classifier-v3`.
-     - **Annual UNCLEAR Share**: 2021 (23.9%), 2022 (32.0%), 2023 (28.7%), 2024 (33.6%), 2025 (36.4%), establishing empirical calibration for the $\le 40.0\%$ measurement error gate.
+     - Computed programmatically across all `115,505` cached 2021–2025 filings (`output/audit/era_drift_and_base_rate_v3_05b4246.txt`):
+       - **2022 Cluster Totals (Legacy + Alternate Variant = Combined)**:
+         * Newspaper: `198 + 1,071 = 1,269` (vs `1,118` in 2021, `1,377` in 2023).
+         * Shareholder Meetings/AGM/Postal Ballot: `75 + 611 + 322 = 1,008` (vs `685` in 2021, `1,054` in 2023).
+         * Trading Window: `199 + 607 = 806` (vs `769` in 2021, `838` in 2023).
+         * ESOP/ESOS/ESPS/SBEB: `72 + 317 = 389` (vs `432` in 2021, `481` in 2023).
+         * Share Certificates: `342 + 1,598 = 1,940` (vs `1,575` in 2021, `3,476` in 2023, `3,349` in 2024, `14` in 2025).
+         * Analyst/Investor Meets: `624 + 2,917 + 515 + 454 = 4,510` (vs `3,058` in 2021, `5,684` in 2023).
+         * Updates/General Updates: `375 + 2,435 = 2,810` (vs `2,137` in 2021, `3,512` in 2023).
+       - **Per-Filing `classifier-v3` State Shares (2021–2025)**: `CATALYST = 13.3%–18.4%`, `UNCLEAR = 28.2%–41.5%`, `NONE = 43.2%–58.5%`, `Pos-Unscheduled = 1.72%–4.47%` (total `2.55%`).
+       - **Random Stock-Day `[T-3, T]` `UncPre%`**: `22.9% (2021)`, `31.6% (2022)`, `27.6% (2023)`, `34.0% (2024)`, `37.7% (2025)`. Forward `[T+1, T+10]` `UncPost%`: `38.7% (2021)`, `54.1% (2022)`, `46.9% (2023)`, `56.1% (2024)`, `64.9% (2025)`.
 
    * **Historical Data Span & Evaluation Horizon (Item 6)**:
      - **Pre-Registered Horizon**: The primary backtest evaluation window remains strictly pre-registered as **2021-01-01 through 2025-12-31 (60 calendar months, ~1,230 trading days)**. Pre-2021 data is dropped due to incomplete Bhavcopy/MTO archives. Development data (Feb–May 2026, Nov 2026) remains strictly quarantined.
 
    * **Authoritative Publication Timing & Operational Rules (Item 6d)**:
-     - **Publication Milestones (Verified from Server HTTP Headers)**:
-       - UDDiP Bhavcopy: 11:03:02 GMT (16:33:02 IST) to the exact second.
-       - MTO Delivery Position: Published between 16:49 IST and 17:03 IST.
-       - Bulk Deals (`bulk.csv`) & Block Deals (`block.csv`): Empirical range **18:02 – 18:31 IST**.
-       - Security List (`sec_list.csv`): Empirical range **18:31 – 19:29 IST**.
+     - **Publication Milestones (Verified Ranges from `847a70ad` + `output/audit/raw_headers/`)**:
+       - UDDiP Bhavcopy (18–20 Nov): **16:33:01 – 16:33:02 IST** (`11:03:01–11:03:02 GMT`).
+       - MTO Delivery Position (18–20 Nov): **16:49:04 – 17:03:04 IST**.
+       - Bulk Deals (`bulk.csv`): **18:12:03 – 18:31:03 IST**.
+       - Block Deals (`block.csv`): **18:11:04 – 18:32:03 IST**.
+       - Security List (`sec_list.csv`): **18:02:10 – 19:29:09 IST**.
      - **As-Of Rules**:
        - The 17:15 IST pass may use UDDiP Bhavcopy and MTO delivery files. It may NOT use same-day bulk deals, block deals, or security list files.
        - The scheduled 20:00 IST logger operates as the authoritative EOD archive pass.
@@ -346,12 +356,15 @@ flowchart TD
         - **Stage 1a**: Pure Price, Volume, and Corporate Action Matching. Generates raw flags, matches controls under Cap $C=3$, computes covariate balance (SMDs on Turnover, Volatility, $\log(\text{Close})$). Zero announcements accessed.
         - **Stage 1b**: Pre-Move Cleanliness Filtering. Filters pairs for pre-move cleanliness under frozen `classifier-v3`. Runs ONLY after `classifier-v3` is frozen and user hand-labels are scored.
         - **Stage 2**: Evaluates forward outcomes in $[T+1, T+10]$ strictly after Stage 1 artifact approval and user hand-label scoring. Zero rule changes after unblinding.
-     9. **Frozen Stage 1a Code and Config Hashes**:
+     9. **Stage 1a Code and Config SHA-256 Hashes (`output/audit/item6_mde_and_hashes_v2_05b4246.txt`)**:
         - `config.py`: `e5757e345829f46ee71ab8d440504ecba49f0b27078dcd6137c490edd8d0f889`
         - `holidays.py`: `302bcdfd1290d7c935f5bfca32ad57740691109f86e1b766530e0e4130094df7`
         - `corporate_actions.py`: `df10d62f33c76c7fdb2148d1ae38616856a0673aee54b7612c13b13bb6be2bcb`
+        - `bhavcopy.py`: `229128ea6afb57d4ee8099ae9d41a16533c03e6290dff7f70f0224a6ae2cf9fc`
+        - `data_quality.py`: `927ed54c3b7dbf0c51d96e3a8ba28bfc2ef52eb356e7baa52949d84b801c5457`
         - `scanner.py`: `0fdd4443b574afdda95bcd618371265509434c2e60202dfe4b14255ac064cd32`
-        - `scripts/audit_data_completeness_and_full_2022.py`: `1217aafbf215418014934d1129f73322728f746e5d363a63798e7c0189b8b4c1`
+        - `scripts/run_historical_backtest.py`: `66c25e3807e4543e4d27dd6890acb3eaa61558c590d9188264a4a1966ae211f7` *(raises `NotImplementedError`; Stage 1a loop pending user go)*
+        - `scripts/audit_data_completeness_v2.py`: `26a99884cf2c268583b33f0d5d7fd4c5690543cb390c24169d73e29a19cb323e`
 
 ---
 
