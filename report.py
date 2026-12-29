@@ -181,10 +181,20 @@ HTML_TEMPLATE = Template("""<!DOCTYPE html>
         <p class="subtitle">
             Scan Date: {{ scan_date }} &nbsp;|&nbsp;
             Universe: Rank {{ rank_start }}–{{ rank_end }} (EQ / INE*) &nbsp;|&nbsp;
-            Filters: ≥{{ min_pct }}% price, ≥{{ min_vol_ratio }}x vol, ADTV ≥₹{{ min_adtv_cr }} Cr
+            Filters: ≥{{ min_pct }}% price, ≥{{ min_vol_ratio }}x vol (median non-zero prior-20), ADTV ≥₹{{ min_adtv_cr }} Cr
+            {% if data_meta and data_meta.last_bar_ist %}
+            &nbsp;|&nbsp; Latest bar: {{ data_meta.last_bar_ist }} (factor {{ data_meta.volume_factor }})
+            {% endif %}
         </p>
 
-        <!-- Primary Scan Stats (Three-State) -->
+        {% if data_meta and data_meta.stale_warning %}
+        <div class="disclaimer" style="margin-top:0;margin-bottom:20px;background:rgba(231,76,60,0.12);border-color:rgba(231,76,60,0.4);color:var(--accent-red);">
+            ⚠️ <strong>Stale Data Warning:</strong> Latest yfinance bar ({{ data_meta.last_bar_ist }}) is
+            {{ data_meta.delay_minutes }} minutes old (&gt; 30 min). NSE data from Yahoo Finance can be ~15 min delayed.
+        </div>
+        {% endif %}
+
+        <!-- Primary Scan Stats (Four-State incl. EXCHANGE_QUERY) -->
         <div class="stats-bar">
             <div class="stat-card scanned">
                 <div class="label">Scanned</div>
@@ -193,6 +203,10 @@ HTML_TEMPLATE = Template("""<!DOCTYPE html>
             <div class="stat-card flagged">
                 <div class="label">Price+Vol Alert</div>
                 <div class="value">{{ total_flagged }}</div>
+            </div>
+            <div class="stat-card lift">
+                <div class="label">EXCHANGE_QUERY</div>
+                <div class="value">{{ num_query }}</div>
             </div>
             <div class="stat-card suspicious">
                 <div class="label">NONE (Unexplained)</div>
@@ -207,6 +221,40 @@ HTML_TEMPLATE = Template("""<!DOCTYPE html>
                 <div class="value">{{ num_news_driven }}</div>
             </div>
         </div>
+
+        {% if query_stocks %}
+        <div class="section">
+            <h2>🚨 Exchange has queried unusual movement (EXCHANGE_QUERY) <span class="badge badge-purple">{{ num_query }}</span></h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Symbol</th>
+                        <th>Company</th>
+                        <th>Price (₹)</th>
+                        <th>Change %</th>
+                        <th>Volume</th>
+                        <th>Vol Ratio</th>
+                        <th>Exchange Query</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock in query_stocks %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ stock.symbol }}</strong></td>
+                        <td>{{ stock.company }}</td>
+                        <td>₹{{ stock.current_price }}</td>
+                        <td class="positive">+{{ stock.pct_change }}%</td>
+                        <td>{{ stock.current_volume_fmt }}</td>
+                        <td class="high-vol">{{ stock.volume_ratio }}x</td>
+                        <td class="news-cell">{{ stock.notes_preview }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
 
         <!-- Unexplained / Unclear Movers Today -->
         <div class="section">
@@ -450,7 +498,8 @@ def generate_report(suspicious_df: pd.DataFrame,
                     news_driven_df: pd.DataFrame,
                     total_scanned: int,
                     total_flagged: int,
-                    timestamp: Optional[datetime] = None) -> str:
+                    timestamp: Optional[datetime] = None,
+                    data_meta: Optional[Dict[str, Any]] = None) -> str:
     """
     Generate an HTML report from scan results and database outcome tracking.
     Returns the file path of the generated HTML report.
@@ -460,22 +509,18 @@ def generate_report(suspicious_df: pd.DataFrame,
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-    # Prepare unexplained / unclear movers list
+    # Separate EXCHANGE_QUERY prominently from NONE / UNCLEAR
+    query_stocks = []
     suspicious_stocks = []
     num_none = 0
     num_unclear = 0
     if not suspicious_df.empty:
         for _, row in suspicious_df.iterrows():
             st = str(row.get("catalyst_state", "NONE")).upper()
-            if st == "UNCLEAR":
-                num_unclear += 1
-            else:
-                st = "NONE"
-                num_none += 1
             hl = str(row.get("headlines", "") or "")
             src = str(row.get("news_source", "") or "")
-            notes = f"{src}: {hl[:80]}" if hl else (src or "No catalyst found")
-            suspicious_stocks.append({
+            notes = f"{src}: {hl[:120]}" if hl else (src or "No catalyst found")
+            rec = {
                 "catalyst_state": st,
                 "symbol": row.get("symbol", ""),
                 "company": row.get("company", ""),
@@ -485,7 +530,16 @@ def generate_report(suspicious_df: pd.DataFrame,
                 "current_volume_fmt": _format_volume(int(row.get("current_volume", 0))),
                 "volume_ratio": row.get("volume_ratio", 0),
                 "notes_preview": notes,
-            })
+            }
+            if st == "EXCHANGE_QUERY":
+                query_stocks.append(rec)
+            elif st == "UNCLEAR":
+                num_unclear += 1
+                suspicious_stocks.append(rec)
+            else:
+                rec["catalyst_state"] = "NONE"
+                num_none += 1
+                suspicious_stocks.append(rec)
 
     # Prepare news-driven stocks list
     news_driven_stocks = []
@@ -520,14 +574,17 @@ def generate_report(suspicious_df: pd.DataFrame,
         min_adtv_cr=round(MIN_ADTV_INR / 1e7, 1),
         total_scanned=total_scanned,
         total_flagged=total_flagged,
+        num_query=len(query_stocks),
         num_suspicious=len(suspicious_stocks),
         num_none=num_none,
         num_unclear=num_unclear,
         num_news_driven=len(news_driven_stocks),
+        query_stocks=query_stocks,
         suspicious_stocks=suspicious_stocks,
         news_driven_stocks=news_driven_stocks,
         hit_stats=hit_stats,
         resolved_flags=resolved_flags,
+        data_meta=data_meta or {},
     )
 
     date_str = timestamp.strftime("%Y-%m-%d_%H%M")

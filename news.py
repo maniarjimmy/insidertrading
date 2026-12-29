@@ -223,6 +223,27 @@ def check_news(company_name: str, symbol: str) -> dict:
     return result
 
 
+EXCHANGE_QUERY_DESC_TERMS = (
+    "clarification sought",
+    "reply to clarification",
+    "spurt in volume",
+    "news verification",
+    "clarification on price movement",
+    "clarification on spurt in volume",
+)
+
+
+def is_exchange_query(desc: str = "", text: str = "") -> bool:
+    """Return True if an exchange filing is a surveillance/clarification query."""
+    d_lc = (desc or "").strip().lower()
+    t_lc = (text or "").strip().lower()
+    if any(k in d_lc for k in EXCHANGE_QUERY_DESC_TERMS):
+        return True
+    if "sought clarification" in t_lc or "clarification sought" in t_lc:
+        return True
+    return False
+
+
 def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
     """
     Classify flagged stocks into:
@@ -255,13 +276,39 @@ def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
         print(f"  [{count}/{total}] {symbol} ({company})...", end=" ")
 
         # 1. Primary Check: Official Exchange Filings (NSE + BSE fallback)
-        #    Uses existing classifier in filings.py as-is (zero rule changes).
+        #    Check EXCHANGE_QUERY first so surveillance queries are never counted as CATALYST.
         filings = fetch_corporate_filings(symbol, lookback_d, today_d)
-        mat_filings = [f for f in filings if f.get("catalyst_state") == "CATALYST" and f.get("is_material") == 1]
-        unclear_filings = [f for f in filings if f.get("catalyst_state") == "UNCLEAR"]
+        query_filings = [
+            f for f in filings
+            if is_exchange_query(f.get("desc", "") or f.get("category", ""), f.get("text", ""))
+        ]
+        non_query_filings = [
+            f for f in filings
+            if not is_exchange_query(f.get("desc", "") or f.get("category", ""), f.get("text", ""))
+        ]
+        mat_filings = [f for f in non_query_filings if f.get("catalyst_state") == "CATALYST" and f.get("is_material") == 1]
+        unclear_filings = [f for f in non_query_filings if f.get("catalyst_state") == "UNCLEAR"]
 
         # Check pre-announcement radar
         radar = check_pre_announcement_radar(symbol, days_ahead=7)
+
+        if query_filings:
+            qf = query_filings[0]
+            q_desc = qf.get("text", "")[:70]
+            source_lbl = f"{qf.get('source', 'EXCHANGE')}_FILING"
+            print(f"EXCHANGE_QUERY ({source_lbl}): {q_desc}...")
+            news_results.append({
+                "yf_symbol": row.get("yf_symbol", f"{symbol}.NS"),
+                "has_catalyst_news": False,
+                "catalyst_state": "EXCHANGE_QUERY",
+                "classification": "exchange_query",
+                "headlines": qf.get("text", ""),
+                "news_source": source_lbl,
+                "catalyst_count": 0,
+                "generic_count": len(filings),
+                "radar_event": radar.get("purpose", "") if radar else "",
+            })
+            continue
 
         if mat_filings:
             best_f = mat_filings[0]
@@ -338,10 +385,11 @@ def classify_stocks(flagged_df: pd.DataFrame) -> tuple:
     # Explained = CATALYST
     news_driven = merged[merged["has_catalyst_news"]].copy().reset_index(drop=True)
 
+    n_query = int((suspicious["catalyst_state"] == "EXCHANGE_QUERY").sum()) if not suspicious.empty else 0
     n_unclear = int((suspicious["catalyst_state"] == "UNCLEAR").sum()) if not suspicious.empty else 0
     n_none = int((suspicious["catalyst_state"] == "NONE").sum()) if not suspicious.empty else 0
     print(f"\n[News] Classification complete:")
-    print(f"       CATALYST: {len(news_driven)} | UNCLEAR: {n_unclear} | NONE: {n_none}")
+    print(f"       EXCHANGE_QUERY: {n_query} | CATALYST: {len(news_driven)} | UNCLEAR: {n_unclear} | NONE: {n_none}")
 
     return suspicious, news_driven
 

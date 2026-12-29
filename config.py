@@ -18,11 +18,62 @@ EQUITY_ISIN_PREFIX = "INE"     # keep ordinary equity ISINs (INE*, type '01')
 # ── Scanner Thresholds ──────────────────────────────────────────────────────
 MIN_PCT_CHANGE = 4.0       # minimum price % change to flag (positive only)
 MAX_PCT_CHANGE = 15.0      # ignore moves > this % (likely circuit / operator pump)
-MIN_VOLUME_RATIO = 2.0     # (today volume) / (expected volume vs 20-day avg)
-VOLUME_HISTORY_DAYS = 45   # calendar days to fetch for computing 20-day avg volume (>=21 trading days)
-INTRADAY_VOLUME_PROGRESS_FACTOR = 0.70  # expected share of full-day volume traded by 14:30 IST
+MIN_VOLUME_RATIO = 2.0     # (today volume) / (expected volume vs 20-day median non-zero vol)
+VOLUME_HISTORY_DAYS = 45   # calendar days to fetch for computing 20-day baseline (>=21 trading days)
+MIN_VALID_VOLUME_SESSIONS = 15          # require >= 15 non-zero volume sessions in prior 20; else drop
+INTRADAY_VOLUME_PROGRESS_FACTOR = 0.70  # fallback cumulative share of daily vol traded by 14:30 IST
+STALE_BAR_WARNING_MINUTES = 30          # warn in report if latest yfinance bar is older than 30 min
 MIN_ADTV_INR = 50_000_000.0             # liquidity floor: 20-day ADTV >= Rs 5 Cr
 REPEAT_FLAG_SUPPRESSION_DAYS = 5        # suppress repeat flags for same symbol within N trading days
+
+# Cumulative share of full-day NSE EQ volume typically traded by IST time (15-min steps).
+# Note: NSE quotes from Yahoo Finance can be delayed by ~15 minutes; the scanner applies
+# the factor matching the timestamp of the latest bar actually received.
+INTRADAY_VOLUME_CURVE_IST = {
+    "09:30": 0.12,
+    "09:45": 0.19,
+    "10:00": 0.25,
+    "10:15": 0.30,
+    "10:30": 0.35,
+    "10:45": 0.39,
+    "11:00": 0.43,
+    "11:15": 0.46,
+    "11:30": 0.49,
+    "11:45": 0.52,
+    "12:00": 0.54,
+    "12:15": 0.56,
+    "12:30": 0.58,
+    "12:45": 0.60,
+    "13:00": 0.61,
+    "13:15": 0.63,
+    "13:30": 0.65,
+    "13:45": 0.66,
+    "14:00": 0.68,
+    "14:15": 0.69,
+    "14:30": 0.70,
+    "14:45": 0.76,
+    "15:00": 0.83,
+    "15:15": 0.91,
+    "15:30": 1.00,
+}
+
+
+def get_intraday_volume_factor(ist_dt) -> float:
+    """Return cumulative expected volume fraction for an IST datetime (15-min steps)."""
+    hhmm = ist_dt.strftime("%H:%M")
+    if hhmm <= "09:30":
+        return INTRADAY_VOLUME_CURVE_IST["09:30"]
+    if hhmm >= "15:30":
+        return 1.00
+    keys = sorted(INTRADAY_VOLUME_CURVE_IST.keys())
+    # Pick the latest 15-min bucket <= hhmm
+    chosen = keys[0]
+    for k in keys:
+        if k <= hhmm:
+            chosen = k
+        else:
+            break
+    return INTRADAY_VOLUME_CURVE_IST[chosen]
 
 # ── Branding & Legal Disclaimer ─────────────────────────────────────────────
 APP_NAME = "Unexplained Movers Scanner"

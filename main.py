@@ -122,6 +122,7 @@ def run_scan(min_pct: Optional[float] = None,
             log_run("scan", "yfinance", (datetime.now() - start_time).total_seconds(), 0, 0, "FAILURE", "No scan data")
         return None
     total_scanned = len(scan_results)
+    data_meta = scan_results.attrs.get("data_meta", {})
     print()
 
     # ── Step 3: Filter Movers (+ 5-day repeat-flag suppression) ─────────
@@ -137,7 +138,7 @@ def run_scan(min_pct: Optional[float] = None,
 
     if movers.empty:
         print("[Main] No stocks passed the price/volume filter today.")
-        report_path = generate_report(DataFrame(), DataFrame(), total_scanned, 0, timestamp)
+        report_path = generate_report(DataFrame(), DataFrame(), total_scanned, 0, timestamp, data_meta=data_meta)
         if not dry_run:
             append_to_master_csv(DataFrame(), "suspicious_master", timestamp)
             append_to_master_csv(DataFrame(), "news_driven_master", timestamp)
@@ -160,7 +161,7 @@ def run_scan(min_pct: Optional[float] = None,
 
         for _, row in suspicious.iterrows():
             cat_state = str(row.get("catalyst_state", "NONE")).upper()
-            if cat_state not in ("UNCLEAR", "NONE"):
+            if cat_state not in ("EXCHANGE_QUERY", "UNCLEAR", "NONE"):
                 cat_state = "NONE"
             score = compute_heuristic_score(row.get("volume_ratio", 1.0), row.get("pct_change", 0.0))
             upsert_flag({
@@ -229,7 +230,7 @@ def run_scan(min_pct: Optional[float] = None,
 
     # ── Step 6: Generate Reports & Exports ──────────────────────────────
     print("─── Step 5/5: Generating Reports & Master Exports ───")
-    report_path = generate_report(suspicious, news_driven, total_scanned, total_flagged, timestamp)
+    report_path = generate_report(suspicious, news_driven, total_scanned, total_flagged, timestamp, data_meta=data_meta)
 
     if not dry_run:
         if not suspicious.empty:
@@ -247,8 +248,25 @@ def run_scan(min_pct: Optional[float] = None,
             source_last_modified=last_mod_headers
         )
 
+    n_query = int((suspicious["catalyst_state"] == "EXCHANGE_QUERY").sum()) if (not suspicious.empty and "catalyst_state" in suspicious.columns) else 0
     n_unclear = int((suspicious["catalyst_state"] == "UNCLEAR").sum()) if (not suspicious.empty and "catalyst_state" in suspicious.columns) else 0
     n_none = int((suspicious["catalyst_state"] == "NONE").sum()) if (not suspicious.empty and "catalyst_state" in suspicious.columns) else len(suspicious)
+
+    if not dry_run:
+        import os as _os
+        subj_suffix = f" | Exchange has queried unusual movement ({n_query})" if n_query > 0 else ""
+        with open(_os.path.join(_os.path.dirname(report_path), "email_subject.txt"), "w", encoding="utf-8") as _f:
+            _f.write(f"Unexplained Movers Scan Report — {scan_date_str}{subj_suffix}")
+        with open(_os.path.join(_os.path.dirname(report_path), "email_summary.txt"), "w", encoding="utf-8") as _f:
+            q_syms = suspicious[suspicious["catalyst_state"] == "EXCHANGE_QUERY"]["symbol"].tolist() if n_query > 0 else []
+            _f.write(
+                f"Date: {scan_date_str}\n"
+                f"Scanned: {total_scanned} | Flagged: {total_flagged}\n"
+                f"EXCHANGE_QUERY: {n_query}" + (f" ({', '.join(q_syms)}) — Exchange has queried unusual movement" if q_syms else "") + "\n"
+                f"NONE (Unexplained): {n_none} | UNCLEAR: {n_unclear} | CATALYST: {len(news_driven)}\n"
+                f"Latest yfinance bar: {data_meta.get('last_bar_ist', 'n/a')} (factor={data_meta.get('volume_factor', 'n/a')})\n"
+                + ("WARNING: Latest yfinance bar is >30 min old (stale data).\n" if data_meta.get("stale_warning") else "")
+            )
 
     print()
     print("=" * 70)
@@ -256,6 +274,11 @@ def run_scan(min_pct: Optional[float] = None,
     print("=" * 70)
     print(f"  Stocks Scanned:        {total_scanned}")
     print(f"  Price+Volume Flagged:  {total_flagged}")
+    if data_meta:
+        print(f"  Latest Bar (IST):      {data_meta.get('last_bar_ist', 'n/a')} (factor={data_meta.get('volume_factor', 'n/a')})")
+        if data_meta.get("stale_warning"):
+            print(f"  ⚠️  STALE DATA WARNING: bar delay={data_meta.get('delay_minutes')} min (>30 min)")
+    print(f"  🚨 EXCHANGE_QUERY:       {n_query}" + (" — Exchange has queried unusual movement" if n_query > 0 else ""))
     print(f"  🔴 NONE (unexplained):   {n_none}")
     print(f"  🟡 UNCLEAR (ambiguous):  {n_unclear}")
     print(f"  🟢 CATALYST (explained): {len(news_driven)}")
@@ -264,12 +287,12 @@ def run_scan(min_pct: Optional[float] = None,
     print("=" * 70)
 
     if not suspicious.empty:
-        print("\n  UNEXPLAINED / UNCLEAR MOVERS:")
+        print("\n  EXCHANGE QUERIES / UNEXPLAINED / UNCLEAR MOVERS:")
         print("  " + "─" * 68)
         for _, row in suspicious.iterrows():
             st_lbl = row.get("catalyst_state", "NONE")
             print(
-                f"    [{st_lbl:7s}] {row['symbol']:13s} │ +{row['pct_change']:5.1f}% │ "
+                f"    [{st_lbl:14s}] {row['symbol']:13s} │ +{row['pct_change']:5.1f}% │ "
                 f"{row['volume_ratio']:5.1f}x vol │ ₹{row['current_price']:>8.2f} │ {row['company']}"
             )
         print()

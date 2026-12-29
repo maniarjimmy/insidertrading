@@ -78,6 +78,13 @@ def init_db(db_path: Optional[str] = None, auto_hydrate: bool = False) -> None:
                     logger.info("Empty database detected. Restoring from SQL dump: %s", sql_dump_candidate)
                     with open(sql_dump_candidate, "r", encoding="utf-8") as f:
                         cursor.executescript(f.read())
+                    # Ensure schema migrations run even after hydrating an older dump
+                    cursor.execute("PRAGMA table_info(outcomes)")
+                    if "classifier_version" not in {row[1] for row in cursor.fetchall()}:
+                        cursor.execute("ALTER TABLE outcomes ADD COLUMN classifier_version VARCHAR(32) DEFAULT 'classifier-v1'")
+                    cursor.execute("PRAGMA table_info(run_log)")
+                    if "source_last_modified" not in {row[1] for row in cursor.fetchall()}:
+                        cursor.execute("ALTER TABLE run_log ADD COLUMN source_last_modified TEXT")
                     logger.info("Successfully restored database from SQL dump.")
                     return
                 except Exception as exc:

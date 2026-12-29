@@ -74,9 +74,48 @@ def test_report_contains_unexplained_movers_and_disclaimer(monkeypatch, tmp_path
          "pct_change": 5.5, "current_volume": 500000, "volume_ratio": 2.4, "catalyst_state": "NONE", "headlines": "", "news_source": "NO_NEWS"},
         {"symbol": "BBB", "company": "BBB Ltd", "industry": "Auto", "current_price": 300.0,
          "pct_change": 6.1, "current_volume": 700000, "volume_ratio": 2.8, "catalyst_state": "UNCLEAR", "headlines": "Update", "news_source": "NSE_FILING"},
+        {"symbol": "YESBANK", "company": "Yes Bank Ltd.", "industry": "Finance", "current_price": 20.0,
+         "pct_change": 5.0, "current_volume": 9000000, "volume_ratio": 3.5, "catalyst_state": "EXCHANGE_QUERY",
+         "headlines": "The Exchange has sought clarification from Yes Bank Limited with respect to spurt in volume.", "news_source": "NSE_FILING"},
     ])
-    p = generate_report(s_df, pd.DataFrame(), 250, 2, datetime(2026, 12, 29, 14, 30))
+    p = generate_report(
+        s_df, pd.DataFrame(), 250, 3, datetime(2026, 12, 29, 14, 30),
+        data_meta={"last_bar_ist": "2026-12-29 14:15 IST", "delay_minutes": 40.0, "volume_factor": 0.69, "stale_warning": True},
+    )
     html = open(p, encoding="utf-8").read()
     assert "Unexplained Movers Scanner" in html
     assert DISCLAIMER_TEXT in html
+    assert "EXCHANGE_QUERY" in html and "Exchange has queried unusual movement" in html
+    assert "Stale Data Warning" in html
     assert "UNCLEAR" in html and "NONE" in html
+
+
+def test_nonzero_median_volume_baseline_and_min_sessions():
+    from scanner import compute_volume_baseline
+    # 16 valid non-zero sessions + 4 zeros -> ignores zeros, takes median of 16
+    s_ok = pd.Series([0, 0, 0, 0] + [100] * 8 + [200] * 8)
+    assert compute_volume_baseline(s_ok, min_valid=15) == 150.0
+    # Only 14 valid non-zero sessions -> returns None (symbol dropped)
+    s_drop = pd.Series([0] * 6 + [100] * 14)
+    assert compute_volume_baseline(s_drop, min_valid=15) is None
+
+
+def test_intraday_volume_curve_ist():
+    from config import get_intraday_volume_factor
+    assert get_intraday_volume_factor(datetime(2026, 12, 29, 9, 30)) == 0.12
+    assert get_intraday_volume_factor(datetime(2026, 12, 29, 14, 30)) == 0.70
+    assert get_intraday_volume_factor(datetime(2026, 12, 29, 14, 17)) == 0.69
+    assert get_intraday_volume_factor(datetime(2026, 12, 29, 15, 30)) == 1.00
+
+
+def test_exchange_query_detection_yesbank():
+    from news import is_exchange_query
+    assert is_exchange_query(
+        "Clarification sought",
+        "The Exchange has sought clarification from Yes Bank Limited with respect to news item.",
+    ) is True
+    assert is_exchange_query("Reply to Clarification Sought", "Reply submitted.") is True
+    assert is_exchange_query("Spurt in Volume", "Volume clarification.") is True
+    assert is_exchange_query("News Verification", "Clarification regarding media report.") is True
+    assert is_exchange_query("Order Win", "Company bags Rs 500 Cr contract.") is False
+

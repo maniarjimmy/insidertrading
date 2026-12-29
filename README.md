@@ -1,6 +1,12 @@
-# Insider Activity Scanner — Indian Mid/Small-Cap NSE Equities
+# Unexplained Movers Scanner — Indian Mid/Small-Cap NSE Equities
 
-An automated statistical market surveillance engine that monitors Indian mid-cap and small-cap equities (market cap rank 210–500, Nifty Midcap 150 / Smallcap 250 universe) for anomalous volume and price moves, identifies potential pre-announcement insider activity, and tracks forward outcomes over a 10-day evaluation window.
+> **Disclaimer:** Statistical screen only. Not evidence of wrongdoing. Not investment advice.
+
+An automated daily 14:30 IST statistical screen for Indian mid-cap and small-cap equities (Nifty 500 rank `210–500`, `Series == EQ`, ISIN `INE*` type `'01'`, `ADTV ≥ ₹5 Cr`). Flags stocks up `4%–15%` with volume `≥ 2.0x` expected baseline (median of **non-zero** prior 20 trading sessions excluding today, requiring `≥ 15` valid sessions, scaled by the configurable 15-min cumulative IST intraday volume curve `INTRADAY_VOLUME_CURVE_IST`).
+
+> **Data delay note:** NSE quotes from Yahoo Finance can be delayed by **~15 minutes**. The scanner applies the volume factor for the timestamp of the last bar actually received and displays a warning in the report if the latest bar is more than 30 minutes old.
+
+Filings/news checks emit four states: **`EXCHANGE_QUERY`** (surveillance/clarification queries, flagged prominently as *"Exchange has queried unusual movement"*), **`CATALYST`**, **`UNCLEAR`**, and **`NONE`**.
 
 ---
 
