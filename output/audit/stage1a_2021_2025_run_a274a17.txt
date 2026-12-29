@@ -1,0 +1,73 @@
+==================================================================================================================================
+STAGE 1a FULL 2021-2025 EXECUTION REPORT | TAG: prereg-v10 | COMMIT: a274a17
+==================================================================================================================================
+Runtime:                  54.6s
+Announcements Accessed:   FALSE
+Forward Outcomes Accessed: FALSE
+Output CSV:               output/backtest_stage1a_flags_controls.csv
+Output CSV SHA-256:       1923d7805d4fd4807b852a0ae3c8c39cd0e7d854f59697b254a3e86bf8e2095b
+Applied SPLIT/BONUS:      461
+Total Unexplained >35%:   621
+
+1. CODE & CONFIG SHA-256 MANIFEST:
+----------------------------------------------------------------------------------------------------------------------------------
+  scripts/run_historical_backtest.py     : 3e2ce934d1d3558dbfc025ee6c3ea1ea42473f33ccbd12594a8a0620aa16e639
+  scripts/execute_stage1a_2021_2025.py   : 8c390d13da02cb20f069e1f3271c0bf44fda1c726518bb3521ce599e4492a521
+  config.py                              : e5757e345829f46ee71ab8d440504ecba49f0b27078dcd6137c490edd8d0f889
+  holidays.py                            : 302bcdfd1290d7c935f5bfca32ad57740691109f86e1b766530e0e4130094df7
+  corporate_actions.py                   : df10d62f33c76c7fdb2148d1ae38616856a0673aee54b7612c13b13bb6be2bcb
+  bhavcopy.py                            : 229128ea6afb57d4ee8099ae9d41a16533c03e6290dff7f70f0224a6ae2cf9fc
+  data_quality.py                        : 927ed54c3b7dbf0c51d96e3a8ba28bfc2ef52eb356e7baa52949d84b801c5457
+  scanner.py                             : 0fdd4443b574afdda95bcd618371265509434c2e60202dfe4b14255ac064cd32
+  data/nifty500.csv                      : ce189e60a456f0bed432fa9dbe5007d2865a901586aa37354172bfa29d7c5800
+  data/nse_holidays_2021.json            : 69e5d640287b924347e031a978ecb29c5fa4bcd1b880bafd11318cb9ba7c5c10
+  data/nse_holidays_2022.json            : e0fa06728bcce4845fe56946d30fce21c19335f610399fec2e0d8b21c4fa57b4
+  data/nse_holidays_2023.json            : b3bf726e0c25159d270a71c27655d555dc9cf898fdb8901c4d467fb390ba3361
+  data/nse_holidays_2024.json            : 9b5a45735da592aebe23b7fd08309aa8fe72a6d645cdb4285a41bad28290bfdb
+  data/nse_holidays_2025.json            : 36ee352a107dfdd74c40153f365241ce1bb478cd3fb2b277b87671f830d5bf8f
+
+2. PER-YEAR STAGE 1a SUMMARY (2021-2025):
+----------------------------------------------------------------------------------------------------------------------------------
+  Year   | Sess | Dup | RawNoCD | AfterCD10 | Matched | Unmat | Match% | NonEqEx | Jump>35 | CtrlUse(1/2/3)
+  ----------------------------------------------------------------------------------------------------------------------
+  2021   |  247 |  14 |    3279 |      2222 |    1952 |   270 |  87.8% |     124 |     100 | 75/70/579
+  2022   |  247 |  11 |    2881 |      2015 |    1879 |   136 |  93.3% |     170 |     155 | 101/61/552
+  2023   |  245 |  15 |    2884 |      2085 |    1919 |   166 |  92.0% |     232 |      63 | 114/79/549
+  2024   |  245 |   0 |    2840 |      2069 |    1969 |   100 |  95.2% |     253 |     141 | 106/90/561
+  2025   |  247 |   0 |    2212 |      1722 |    1704 |    18 |  99.0% |     322 |     162 | 182/116/430
+  ----------------------------------------------------------------------------------------------------------------------
+  TOTAL  | 1231 |  40 |   14096 |     10113 |    9423 |   690 |  93.2% |       - |     621 | -
+  Unique Flagged Symbols: 1116 | Unique Universe Candidate Symbols: 1444
+
+3. COVARIATE BALANCE SMDs (HARD GATE |SMD| < 0.10 ON ADTV20, VOL60, LOG_CLOSE; NIFTY-500 DIAGNOSTIC):
+----------------------------------------------------------------------------------------------------------------------------------
+  Year   |     N | SMD_ADTV20 |  SMD_Vol60 | SMD_logCls | SMD_Nifty500 | FlagN500% | CtrlN500%
+  2021   |  1952 |    +0.0051 |    +0.0310 |    -0.0288 |      +0.1138 |     46.5% |     40.9%
+  2022   |  1879 |    +0.0085 |    +0.0339 |    +0.0218 |      +0.1131 |     50.7% |     45.1%
+  2023   |  1919 |    +0.0117 |    +0.0255 |    -0.0663 |      +0.1642 |     55.9% |     47.7%
+  2024   |  1969 |    +0.0101 |    +0.0302 |    -0.0089 |      +0.1873 |     61.3% |     52.1%
+  2025   |  1704 |    +0.0060 |    +0.0253 |    +0.0608 |      +0.2740 |     71.3% |     58.3%
+  ALL    |  9423 |    +0.0072 |    +0.0288 |    -0.0064 |      +0.1655 |     56.8% |     48.6%
+
+4. UNMATCHED FLAG CHARACTERISTICS BY YEAR (INFERENCE APPLIES TO MATCHED FLAGS ONLY):
+----------------------------------------------------------------------------------------------------------------------------------
+  Year   | Unmat | ADTV_mean(Cr) | ADTV_med(Cr) | Vol60_mean | Ret_mean% | VolRat_mean
+  2021   |   270 |          41.1 |         31.1 |     0.0306 |    +6.90% |       4.26x
+  2022   |   136 |          49.8 |         44.7 |     0.0296 |    +6.84% |       4.45x
+  2023   |   166 |          82.3 |         71.6 |     0.0311 |    +6.75% |       4.06x
+  2024   |   100 |          88.8 |         78.2 |     0.0408 |    +6.84% |       5.13x
+  2025   |    18 |         103.9 |         88.4 |     0.0505 |    +7.15% |       7.44x
+
+5. ITEM 4f — MDE RE-RUN ON REAL 2021-2025 STAGE 1a PAIR STRUCTURE (PRE-CLEANLINESS & 75%/80%/90% CLEAN PROXIES):
+----------------------------------------------------------------------------------------------------------------------------------
+  Total matched pairs=9,423 | unique flag syms=1103 | max flags/sym=38 | mean flags/sym=8.54
+  (Using empirical P0=4.78% [all v4 pos-unsched] and P0=4.00% [era-stable sensitivity], alpha=0.025, 1,500 MC trials)
+  N=9423 (100% (pre-clean)          ) | P0=4.78% | SymSD=0.00 | Pw@1.15x= 59.6% | Pw@1.20x= 83.2% | Pw@1.25x= 95.3% | MDE(80%)=1.19x
+  N=9423 (100% (pre-clean)          ) | P0=4.78% | SymSD=0.60 | Pw@1.15x= 54.4% | Pw@1.20x= 77.7% | Pw@1.25x= 91.4% | MDE(80%)=1.20x
+  N=9423 (100% (pre-clean)          ) | P0=4.00% | SymSD=0.00 | Pw@1.15x= 52.1% | Pw@1.20x= 76.7% | Pw@1.25x= 91.9% | MDE(80%)=1.21x
+  N=9423 (100% (pre-clean)          ) | P0=4.00% | SymSD=0.60 | Pw@1.15x= 47.1% | Pw@1.20x= 69.9% | Pw@1.25x= 87.5% | MDE(80%)=1.22x
+  N=7350 (~78% (ANY-CAT clean proxy)) | P0=4.78% | SymSD=0.00 | Pw@1.15x= 52.0% | Pw@1.20x= 73.9% | Pw@1.25x= 90.5% | MDE(80%)=1.21x
+  N=7350 (~78% (ANY-CAT clean proxy)) | P0=4.78% | SymSD=0.60 | Pw@1.15x= 44.7% | Pw@1.20x= 67.1% | Pw@1.25x= 84.4% | MDE(80%)=1.23x
+  N=7350 (~78% (ANY-CAT clean proxy)) | P0=4.00% | SymSD=0.00 | Pw@1.15x= 44.3% | Pw@1.20x= 65.8% | Pw@1.25x= 84.5% | MDE(80%)=1.24x
+  N=7350 (~78% (ANY-CAT clean proxy)) | P0=4.00% | SymSD=0.60 | Pw@1.15x= 39.4% | Pw@1.20x= 60.7% | Pw@1.25x= 78.9% | MDE(80%)=1.26x
+==================================================================================================================================
