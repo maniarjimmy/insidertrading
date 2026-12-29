@@ -213,6 +213,16 @@ INSERT INTO "flags" VALUES(180,'2026-12-29','ASAHIINDIA','Asahi India Glass Ltd.
 INSERT INTO "flags" VALUES(181,'2026-12-29','PARADEEP','Paradeep Phosphates Ltd.','Chemicals',145.13,147.15,-1.37,1036386,1342155.0,0.85,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 10:52:52');
 INSERT INTO "flags" VALUES(182,'2026-12-29','CYIENT','Cyient Ltd.','Information Technology',1392.4,1400.1,-0.55,1405324,571191.0,2.7,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 10:52:52');
 INSERT INTO "flags" VALUES(183,'2026-12-29','INDIAMART','Indiamart Intermesh Ltd.','Consumer Services',1422.8,1432.9,-0.7,47121,51889.0,1.0,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 10:52:52');
+INSERT INTO "flags" VALUES(188,'2026-12-29','JMFINANCIL','JM Financial Ltd.','Financial Services',109.36,107.29,1.93,1913328,1795072.0,1.17,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:35');
+INSERT INTO "flags" VALUES(189,'2026-12-29','SAGILITY','Sagility Ltd.','Information Technology',40.06,40.0,0.15,28587542,15769072.0,1.99,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:35');
+INSERT INTO "flags" VALUES(190,'2026-12-29','AAVAS','Aavas Financiers Ltd.','Financial Services',1092.8,1119.8,-2.41,34099,113744.0,0.33,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:35');
+INSERT INTO "flags" VALUES(191,'2026-12-29','AWL','AWL Agri Business Ltd.','Fast Moving Consumer Goods',154.97,153.38,1.04,1927495,1243889.0,1.7,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:35');
+INSERT INTO "flags" VALUES(192,'2026-12-29','REDINGTON','Redington Ltd.','Services',314.6,307.95,2.16,1567565,2180544.0,0.79,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:35');
+INSERT INTO "flags" VALUES(193,'2026-12-29','ELGIEQUIP','Elgi Equipments Ltd.','Capital Goods',533.85,547.45,-2.48,328620,146557.0,2.46,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:35');
+INSERT INTO "flags" VALUES(194,'2026-12-29','VTL','Vardhman Textiles Ltd.','Textiles',496.4,493.1,0.67,136080,225750.0,0.66,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:35');
+INSERT INTO "flags" VALUES(195,'2026-12-29','OFSS','Oracle Financial Services Software Ltd.','Information Technology',9011.0,9148.5,-1.5,107175,122213.0,0.96,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:36');
+INSERT INTO "flags" VALUES(196,'2026-12-29','COHANCE','Cohance Lifesciences Ltd.','Healthcare',590.4,600.15,-1.62,472879,1216818.0,0.43,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:36');
+INSERT INTO "flags" VALUES(197,'2026-12-29','EMCURE','Emcure Pharmaceuticals Ltd.','Healthcare',2220.1,2219.9,0.01,63859,209785.0,0.33,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 11:07:36');
 CREATE TABLE holidays (
                 date TEXT PRIMARY KEY,
                 holiday_description TEXT,
@@ -1106,6 +1116,8 @@ INSERT INTO "run_log" VALUES(2,'2026-11-18 10:09:16','track','yfinance_and_nse',
 INSERT INTO "run_log" VALUES(3,'2026-11-18 12:02:32','scan','yfinance',105.463547,289,2,'SUCCESS',NULL,'{"bhavcopy_today": "Wed, 18 Nov 2026 12:01:13 GMT", "bhavcopy_prev": "Tue, 17 Nov 2026 18:25:35 GMT", "uddip_bhavcopy_prev": "Tue, 17 Nov 2026 11:03:02 GMT", "mto_delivery_prev": "Tue, 17 Nov 2026 11:25:04 GMT", "bulk_deals": "Tue, 17 Nov 2026 12:40:33 GMT", "block_deals": "Tue, 17 Nov 2026 12:42:04 GMT", "sec_list": "Tue, 17 Nov 2026 13:48:13 GMT"}');
 INSERT INTO "run_log" VALUES(4,'2026-11-18 12:02:36','track','yfinance_and_nse',0.733136,12,0,'SUCCESS',NULL,'{"bhavcopy_today": "Wed, 18 Nov 2026 12:01:13 GMT", "bhavcopy_prev": "Tue, 17 Nov 2026 18:25:35 GMT", "uddip_bhavcopy_prev": "Tue, 17 Nov 2026 11:03:02 GMT", "mto_delivery_prev": "Tue, 17 Nov 2026 11:25:04 GMT", "bulk_deals": "Tue, 17 Nov 2026 12:40:33 GMT", "block_deals": "Tue, 17 Nov 2026 12:42:04 GMT", "sec_list": "Tue, 17 Nov 2026 13:48:13 GMT"}');
 INSERT INTO "run_log" VALUES(5,'2026-12-29 10:52:55','scan','yfinance',94.306185,286,4,'SUCCESS',NULL,'{"bhavcopy_today": null, "bhavcopy_prev": "Mon, 28 Dec 2026 18:25:36 GMT", "uddip_bhavcopy_prev": "Mon, 28 Dec 2026 11:03:02 GMT", "mto_delivery_prev": "Mon, 28 Dec 2026 11:15:33 GMT", "bulk_deals": "Mon, 28 Dec 2026 12:47:03 GMT", "block_deals": "Mon, 28 Dec 2026 12:47:04 GMT", "sec_list": "Mon, 28 Dec 2026 12:32:12 GMT"}');
+INSERT INTO "run_log" VALUES(6,'2026-12-29 10:53:21','track','yfinance_and_nse',23.278117,26,12,'SUCCESS',NULL,'{"bhavcopy_today": null, "bhavcopy_prev": "Mon, 28 Dec 2026 18:25:35 GMT", "uddip_bhavcopy_prev": "Mon, 28 Dec 2026 11:03:03 GMT", "mto_delivery_prev": "Mon, 28 Dec 2026 11:15:33 GMT", "bulk_deals": "Mon, 28 Dec 2026 12:47:04 GMT", "block_deals": "Mon, 28 Dec 2026 12:47:03 GMT", "sec_list": "Mon, 28 Dec 2026 12:32:11 GMT"}');
+INSERT INTO "run_log" VALUES(7,'2026-12-29 11:07:38','scan','yfinance',55.91015,286,4,'SUCCESS',NULL,'{"bhavcopy_today": null, "bhavcopy_prev": "Mon, 28 Dec 2026 18:25:36 GMT", "uddip_bhavcopy_prev": "Mon, 28 Dec 2026 11:03:03 GMT", "mto_delivery_prev": "Mon, 28 Dec 2026 11:15:33 GMT", "bulk_deals": "Mon, 28 Dec 2026 12:47:04 GMT", "block_deals": "Mon, 28 Dec 2026 12:47:04 GMT", "sec_list": "Mon, 28 Dec 2026 12:32:12 GMT"}');
 CREATE INDEX idx_flags_date ON flags(scan_date);
 CREATE INDEX idx_flags_symbol ON flags(symbol);
 CREATE INDEX idx_flags_status ON flags(status);
@@ -1113,7 +1125,7 @@ CREATE INDEX idx_flags_control ON flags(is_control);
 CREATE INDEX idx_outcomes_flag ON outcomes(flag_id);
 CREATE INDEX idx_deals_lookup ON deals(date, symbol);
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('flags',183);
-INSERT INTO "sqlite_sequence" VALUES('run_log',5);
+INSERT INTO "sqlite_sequence" VALUES('flags',197);
+INSERT INTO "sqlite_sequence" VALUES('run_log',7);
 INSERT INTO "sqlite_sequence" VALUES('outcomes',835);
 COMMIT;

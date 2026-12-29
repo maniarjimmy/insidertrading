@@ -134,4 +134,4 @@ scan_timestamp,symbol,company,industry,current_price,prev_close,pct_change,curre
 2026-05-22,SAMMAANCAP,Sammaan Capital Ltd.,Financial Services,161.46,154.74,4.34,120079677.0,15411476.0,7.79,1.0,CATALYST,,database,eod
 2026-11-18,INOXINDIA,INOX India Ltd.,Capital Goods,2123.2,1952.5,8.74,1215214.0,143017.0,8.5,1.0,CATALYST,,database,eod
 2026-11-18,URBANCO,Urban Company Ltd.,Consumer Services,172.73,162.7,6.16,28788011.0,5853134.0,4.92,1.0,CATALYST,,database,eod
-2026-12-29 10:51,,NONE,,,,,,,,,,,,eod
+2026-12-29 11:06,,,NONE,,,,,,,,,,,eod
