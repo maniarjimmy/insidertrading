@@ -20,6 +20,7 @@ from filings import (
     classify_catalyst,
     classify_catalyst_v2,
     classify_catalyst_v3,
+    classify_catalyst_v4,
     fetch_corporate_filings,
     fetch_event_calendar,
     get_bse_scrip_code,
@@ -265,4 +266,92 @@ def test_classify_catalyst_v3_regraded_and_rules():
 
     st, mat, cat = classify_catalyst_v3("Commencement of Commercial Production", "Commencement of commercial operations at Dahej solar glass manufacturing facility")
     assert mat == 1 and st == "CATALYST" and cat == "Production Commencement"
+
+
+def test_classify_catalyst_v4_guardrails_and_order_descs():
+    """Verify classifier-v4 guardrails (Directive 1a, 1b, 1c): LODR Reg 30, SAST lookaheads, Order-Win descs."""
+    # 1a. LODR Reg 30 material events MUST stay material (NOT matched by SAST routine rules!)
+    st, mat, cat = classify_catalyst_v4(
+        "Disclosure of other UPSI/material event",
+        "Intimation under Regulation 30 of SEBI (LODR) Regulations, 2015: Company signs contract with Indian Railways for Rs 500 Cr.",
+    )
+    assert (st, mat, cat) == ("CATALYST", 1, "Order Win")
+
+    st, mat, cat = classify_catalyst_v4(
+        "Updates",
+        "Disclosure under Regulation 30 of SEBI Listing Regulations regarding commencement of commercial production at Unit II.",
+    )
+    assert (st, mat, cat) == ("CATALYST", 1, "Production Commencement")
+
+    # 1a. SAST Reg 29/30/31 routine disclosures MUST become routine (including trailing ')' followed by space!)
+    st, mat, cat = classify_catalyst_v4(
+        "Disclosure under SEBI Takeover Regulations",
+        "Promoter/Member of the Promoter Group has informed the Exchange regarding disclosure under Regulation 30 and Regulation 31(4) of SEBI SAST Regulations 2011 as at March 31, 2021.",
+    )
+    assert (st, mat, cat) == ("NONE", 0, "Routine Disclosure")
+
+    st, mat, cat = classify_catalyst_v4(
+        "Disclosure under SEBI Takeover Regulations",
+        "Yatin Shah submitted Disclosure to the Exchange under Regulation 31 of SEBI (Substantial Acquisition of Shares and Takeovers) Regulations, 2011",
+    )
+    assert (st, mat, cat) == ("NONE", 0, "Routine Disclosure")
+
+    st, mat, cat = classify_catalyst_v4(
+        "Acquisition",
+        "Disclosure under Regulation 29(2) of SEBI (Substantial Acquisition of Shares and Takeovers) Regulations, 2011",
+    )
+    assert (st, mat, cat) == ("NONE", 0, "Routine Disclosure")
+
+    # 1a. Genuine open offers (Reg 3/4/5/18, detailed public statement) MUST stay material (even with ')' followed by space/comma!)
+    st, mat, cat = classify_catalyst_v4(
+        "Disclosure under SEBI Takeover Regulations",
+        "JM Financial Limited has submitted a copy of Detailed public statement in terms of Regulation 3(1) , Regulation 4 Read with SEBI (Substantial Acquisition of Shares and Takeovers) Regulations.",
+    )
+    assert (st, mat, cat) == ("CATALYST", 1, "Acquisition (Third-Party)")
+
+    st, mat, cat = classify_catalyst_v4(
+        "Disclosure under SEBI Takeover Regulations",
+        "Public Announcement under Regulation 3(1) and Regulation 4 of SEBI SAST Regulations regarding open offer.",
+    )
+    assert (st, mat, cat) == ("CATALYST", 1, "Acquisition (Third-Party)")
+
+    st, mat, cat = classify_catalyst_v4(
+        "Open Offer",
+        "Draft Letter of Offer submitted to SEBI for acquisition of 26% voting share capital.",
+    )
+    assert (st, mat, cat) == ("CATALYST", 1, "Acquisition (Third-Party)")
+
+    # 1b. NSE order-win desc fixes
+    for order_desc in (
+        "Bagging/Receiving of orders/contracts",
+        "Awarding of order(s)/contract(s)",
+        "Bagging orders/contract",
+    ):
+        st, mat, cat = classify_catalyst_v4(order_desc, "Company has informed the Exchange regarding receipt of order.")
+        assert (st, mat, cat) == ("CATALYST", 1, "Order Win"), f"Failed on {order_desc}"
+
+    # 1c. Exchange queries mentioning acquisition must stay NONE/0 (no circularity!)
+    st, mat, cat = classify_catalyst_v4(
+        "News Verification",
+        "The Exchange sought clarification regarding news item about proposed acquisition of XYZ Corp.",
+    )
+    assert (st, mat, cat) == ("NONE", 0, "Routine Disclosure")
+
+    st, mat, cat = classify_catalyst_v4("Spurt in Volume", "Clarification regarding spurt in volume.")
+    assert (st, mat, cat) == ("NONE", 0, "Routine Disclosure")
+
+    # 1c. Scheduled / Negative / Routine descs
+    assert classify_catalyst_v4("Outcome of Board Meeting", "Approved quarterly results.") == ("CATALYST", 0, "Board Meeting")
+    assert classify_catalyst_v4("Action(s) taken or orders passed", "Fine imposed.") == ("CATALYST", 0, "Regulatory Action")
+    assert classify_catalyst_v4("Loss of share certificate", "Share certificate lost.") == ("NONE", 0, "Routine Disclosure")
+    assert classify_catalyst_v4("Newspaper Advertisements", "Published notice.") == ("NONE", 0, "Routine Disclosure")
+    assert classify_catalyst_v4("Trading Window", "Trading window closed.") == ("NONE", 0, "Routine Disclosure")
+    assert classify_catalyst_v4("Updates", "Communication To Shareholders- Intimation On Tax Deduction On Dividend") == ("NONE", 0, "Routine Disclosure")
+
+    # Ensure classifier-v3 remains untouched at its buggy behavior for backwards reproducibility
+    st3, mat3, cat3 = classify_catalyst_v3(
+        "Bagging/Receiving of orders/contracts",
+        "Company has informed the Exchange regarding Bagging/Receiving of orders/contracts.",
+    )
+    assert st3 == "UNCLEAR" and mat3 == 0
 

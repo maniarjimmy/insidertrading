@@ -1,0 +1,58 @@
+==========================================================================================================================
+SPLIT ADJUSTMENT, 10-DAY COOLDOWN & MATCHING DIAGNOSTICS (2022 & 2024) | BASE COMMIT: 7f092e3
+==========================================================================================================================
+Script Path:    scripts\audit_splits_cooldown_matching.py
+Script SHA-256: c29fd638a0c8d4bd82c30ba100de395389a3f07ffa11efa120d0ecf68a9a632a
+Policy (Directive 3): Backwards-adjust prices AND volumes for splits/bonuses BEFORE computing
+                      SMA20(V), Vol60, ADTV20, and returns (plus ex-date +/-2d exclusion for SPLIT/BONUS/RIGHTS).
+                      Why adjust instead of excluding 60 trading days? Preserves post-split sample size
+                      without discarding ~60 trading days (~24% of a year) per split event.
+
+YEAR 2022 (247 regular sessions, 11 rejected duplicate files, 98 split/bonus adjustments applied):
+--------------------------------------------------------------------------------------------------------------------------
+  Variant                     | Raw Flags | Matched | Unmatched | Match% | FlagSyms | UnivSyms | SMD_ADTV | SMD_Vol | SMD_lnP
+  --------------------------------------------------------------------------------------------------------------------
+  Raw  (no split adj), cd=5d  |      2128 |    1840 |       288 |  86.5% |      632 |      843 |  +0.0059 | +0.0336 | -0.0313
+  Adj  (split+bonus),  cd=5d  |      2124 |    1840 |       284 |  86.6% |      630 |      843 |  +0.0059 | +0.0336 | -0.0250
+  Adj  (split+bonus),  cd=10d* |      1889 |    1753 |       136 |  92.8% |      630 |      843 |  +0.0040 | +0.0277 | -0.0085
+  Split-adj delta (cd=5d):  2128 -> 2124 (-4 flags; +0 added, -4 removed.
+  Cooldown delta (adj):     5d 2124 flags/1840 pairs -> 10d 1889 flags/1753 pairs (-87 pairs).
+
+  Unmatched vs Matched Flag Characteristics (2022, Adj + cd=10d):
+    Matched   (n=1753): ADTV_Cr mean=35.4193, med=22.2436
+                        Vol60   mean=0.0300, med=0.0283
+                        Ret%    mean=7.1241, med=6.4316
+                        VolRat  mean=4.1303, med=3.3157
+    Unmatched (n= 136): ADTV_Cr mean=48.8001, med=44.4139
+                        Vol60   mean=0.0371, med=0.0291
+                        Ret%    mean=7.3425, med=6.7818
+                        VolRat  mean=3.9754, med=3.2928
+    NOTE: Statistical inference applies STRICTLY to MATCHED flags (unmatched high-ADTV/high-vol outliers excluded).
+
+YEAR 2024 (245 regular sessions, 0 rejected duplicate files, 118 split/bonus adjustments applied):
+--------------------------------------------------------------------------------------------------------------------------
+  Variant                     | Raw Flags | Matched | Unmatched | Match% | FlagSyms | UnivSyms | SMD_ADTV | SMD_Vol | SMD_lnP
+  --------------------------------------------------------------------------------------------------------------------
+  Raw  (no split adj), cd=5d  |      2134 |    1917 |       217 |  89.8% |      677 |      876 |  +0.0083 | +0.0189 | +0.0366
+  Adj  (split+bonus),  cd=5d  |      2133 |    1917 |       216 |  89.9% |      677 |      876 |  +0.0082 | +0.0188 | +0.0482
+  Adj  (split+bonus),  cd=10d* |      1911 |    1801 |       110 |  94.2% |      677 |      876 |  +0.0069 | +0.0138 | +0.0494
+  Split-adj delta (cd=5d):  2134 -> 2133 (-1 flags; +1 added, -2 removed.
+  Cooldown delta (adj):     5d 2133 flags/1917 pairs -> 10d 1911 flags/1801 pairs (-116 pairs).
+
+  Unmatched vs Matched Flag Characteristics (2024, Adj + cd=10d):
+    Matched   (n=1801): ADTV_Cr mean=93.6183, med=69.1152
+                        Vol60   mean=0.0295, med=0.0282
+                        Ret%    mean=7.0977, med=6.3728
+                        VolRat  mean=4.3785, med=3.4952
+    Unmatched (n= 110): ADTV_Cr mean=88.5712, med=80.0346
+                        Vol60   mean=0.0446, med=0.0285
+                        Ret%    mean=7.7281, med=7.1485
+                        VolRat  mean=4.7722, med=3.3761
+    NOTE: Statistical inference applies STRICTLY to MATCHED flags (unmatched high-ADTV/high-vol outliers excluded).
+
+PRELIMINARY STAGE 1b BALANCE CHECK — PRIOR-12-MONTH v4 POS-UNSCHED FILING COUNT (2022 & 2024, 250-SYMBOL SUBSET):
+--------------------------------------------------------------------------------------------------------------------------
+  2022 (pairs with BOTH in 244 non-empty cached syms: n=162): Flag mean=2.130, Ctrl mean=2.531, SMD=-0.0973 (PASS)
+  2024 (pairs with BOTH in 244 non-empty cached syms: n=210): Flag mean=2.219, Ctrl mean=2.086, SMD=+0.0408 (PASS)
+  NOTE: Preliminary subset check only. Full-universe prior-12m SMD gate (<0.10) runs in Stage 1b after v4 freeze.
+==========================================================================================================================

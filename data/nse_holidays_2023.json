@@ -1,0 +1,92 @@
+[
+  {
+    "tradingDate": "26-Jan-2023",
+    "isoDate": "2023-01-26",
+    "weekDay": "Thursday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "07-Mar-2023",
+    "isoDate": "2023-03-07",
+    "weekDay": "Tuesday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "30-Mar-2023",
+    "isoDate": "2023-03-30",
+    "weekDay": "Thursday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "04-Apr-2023",
+    "isoDate": "2023-04-04",
+    "weekDay": "Tuesday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "07-Apr-2023",
+    "isoDate": "2023-04-07",
+    "weekDay": "Friday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "14-Apr-2023",
+    "isoDate": "2023-04-14",
+    "weekDay": "Friday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "01-May-2023",
+    "isoDate": "2023-05-01",
+    "weekDay": "Monday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "29-Jun-2023",
+    "isoDate": "2023-06-29",
+    "weekDay": "Thursday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "15-Aug-2023",
+    "isoDate": "2023-08-15",
+    "weekDay": "Tuesday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "19-Sep-2023",
+    "isoDate": "2023-09-19",
+    "weekDay": "Tuesday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "02-Oct-2023",
+    "isoDate": "2023-10-02",
+    "weekDay": "Monday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "24-Oct-2023",
+    "isoDate": "2023-10-24",
+    "weekDay": "Tuesday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "14-Nov-2023",
+    "isoDate": "2023-11-14",
+    "weekDay": "Tuesday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "27-Nov-2023",
+    "isoDate": "2023-11-27",
+    "weekDay": "Monday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  },
+  {
+    "tradingDate": "25-Dec-2023",
+    "isoDate": "2023-12-25",
+    "weekDay": "Monday",
+    "description": "EXCHANGE_CLOSED (inferred from bhavcopy DATE1 existence)"
+  }
+]

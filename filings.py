@@ -18,6 +18,7 @@ import os
 import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
+import urllib.parse
 
 import requests
 
@@ -426,6 +427,298 @@ def classify_catalyst_v3(desc: Optional[str] = None,
     return ("UNCLEAR", 0, "Unclassified")
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# classifier-v4 (DRAFT — DO NOT TAG/FREEZE UNTIL USER REVIEWS 95% DESC TABLE)
+# Derived strictly from NSE desc taxonomy and text rules; zero outcome peeking.
+# Leaves classify_catalyst_v2 and classify_catalyst_v3 completely untouched.
+# ─────────────────────────────────────────────────────────────────────────────
+
+V4_ROUTINE_DESCS_EXACT = {
+    "analysts/institutional investor meet/con. call updates",
+    "schedule of analysts/institutional investor meet/con. call",
+    "transcript of analysts/institutional investor meet/con. call",
+    "recording of analysts/institutional investor meet/con. call",
+    "investor presentation",
+    "loss of share certificates",
+    "loss of share certificate",
+    "issue of duplicate share certificate",
+    "loss of share certificates / issue of duplicate share certificate",
+    "duplicate share certificate",
+    "copy of newspaper publication",
+    "newspaper publication",
+    "newspaper advertisements",
+    "shareholders meeting",
+    "annual general meeting",
+    "extension of annual general meeting",
+    "notice of shareholders meetings-xbrl",
+    "postal ballot",
+    "book closure",
+    "record date",
+    "trading window",
+    "closure of trading window",
+    "certificate under sebi (depositories and participants) regulations, 2018",
+    "certificate under regulation 74(5)",
+    "certificate under regulation 40(9)",
+    "compliance certificate",
+    "annual secretarial compliance report",
+    "statement of deviation(s) or variation(s) under reg. 32",
+    "monitoring agency report",
+    "esop/esos/esps",
+    "esop/esps/sbeb scheme",
+    "allotment of esop/esps",
+    "allotment of esop / shares",
+    "related party transactions",
+    "related party transaction",
+    "clarification on price movement",
+    "clarification on spurt in volume",
+    "spurt in volume",
+    "price movement",
+    "news verification",
+    "clarification",
+    "reply to clarification sought",
+    "appointment",
+    "change in management",
+    "change in director(s)",
+    "resignation",
+    "cessation",
+    "change in auditors",
+    "allotment of securities",
+    "communication to shareholders as per reg 30",
+}
+
+V4_SCHEDULED_DESCS_EXACT = {
+    "outcome of board meeting": "Board Meeting",
+    "board meeting": "Board Meeting",
+    "board meeting intimation": "Board Meeting",
+    "financial results": "Financial Results",
+    "financial result": "Financial Results",
+    "audited financial results": "Financial Results",
+    "unaudited financial results": "Financial Results",
+    "financial result updates": "Financial Results",
+    "integrated filing- financial": "Financial Results",
+    "dividend": "Dividend",
+    "dividend updates": "Dividend",
+    "monthly business updates": "Monthly Business Update",
+}
+
+V4_NEGATIVE_DESCS_EXACT = {
+    "action(s) taken or orders passed": "Regulatory Action",
+    "action(s) initiated or orders passed": "Regulatory Action",
+    "regulatory action": "Regulatory Action",
+    "pendency of litigation(s)/dispute(s) or the outcome impacting the company": "Litigation/Dispute",
+}
+
+V4_ORDER_WIN_DESCS_EXACT = {
+    "bagging/receiving of orders/contracts",
+    "awarding of order(s)/contract(s)",
+    "bagging orders/contract",
+    "award of order / receipt of order",
+    "order / contract",
+}
+
+_V4_SAST_CONTEXT_RE = re.compile(
+    r"\b(?:sast|takeover\s+regulations?|substantial\s+acquisition\s+of\s+shares|"
+    r"sebi\s*\(\s*sast\s*\)|sebi\s*\(\s*substantial\s+acquisition|"
+    r"promoter\s+encumbrance|encumbrance\s+of\s+shares|pledge\s+of\s+shares)\b",
+    re.IGNORECASE,
+)
+
+# Lookaheads instead of trailing \b after ')' so 'Regulation 31(4) ' and 'Regulation 3(1) ,' match cleanly.
+_V4_OPEN_OFFER_TERMS_RE = re.compile(
+    r"\b(?:open\s+offer|detailed\s+public\s+statement|public\s+announcement|"
+    r"draft\s+letter\s+of\s+offer|letter\s+of\s+offer)\b",
+    re.IGNORECASE,
+)
+_V4_SAST_OPEN_OFFER_REGS_RE = re.compile(
+    r"\b(?:regulation|reg\.?)\s*(?:3|4|5|18)(?=\s*\(|\s+of\b|\s+and\b|\s*,|\s+read\s+with\b|[^\d])",
+    re.IGNORECASE,
+)
+_V4_SAST_ROUTINE_REGS_RE = re.compile(
+    r"\b(?:regulation|reg\.?)\s*(?:29|30|31)(?=\s*\(|\s+of\b|\s+and\b|\s*,|\s*$|\s+read\s+with\b|[^\d])",
+    re.IGNORECASE,
+)
+_V4_SAST_ENCUMBRANCE_RE = re.compile(
+    r"\b(?:promoter\s+encumbrance|encumbrance\s+of\s+shares|pledge\s+of\s+shares|release\s+of\s+pledge)\b",
+    re.IGNORECASE,
+)
+
+
+def classify_catalyst_v4(desc: Optional[str] = None,
+                         text: Optional[str] = None,
+                         source: str = "filing") -> Tuple[str, int, str]:
+    """
+    classifier-v4 (DRAFT, unfrozen pending user review of 95% desc table):
+    Deterministic TEXT-ONLY (desc + attchmntText). Zero PDF, zero network.
+    Fixes vs classifier-v3:
+      1a. Requires SAST/Takeover context before treating Reg 29/30/31 as routine
+          (NEVER drops SEBI LODR Reg 30 material-event disclosures); replaces trailing
+          \\b after ')' with lookaheads so 'Regulation 31(4) ' and 'Regulation 3(1) ,' match.
+      1b. Adds NSE order-win desc categories (Bagging/Receiving of orders/contracts,
+          Awarding of order(s)/contract(s), Bagging orders/contract).
+      1c. Maps high-volume routine/scheduled/negative NSE desc categories cleanly,
+          including News Verification / Spurt in Volume / Price movement / Trading Window /
+          Loss of share certificate / Newspaper Advertisements / Governance updates.
+    Returns (catalyst_state, is_material, category) where is_material == 1 ONLY for
+    signed POSITIVE unscheduled-material events.
+    """
+    clean_desc = (desc or "").strip()
+    desc_lc = clean_desc.lower()
+    clean_text = (text or "").strip()
+    combined_text = f"{clean_desc} {clean_text}".lower()
+
+    if not clean_desc and not clean_text:
+        return ("NONE", 0, "No Disclosure")
+
+    # Priority 0a: Exact routine NSE desc (incl. News Verification / Spurt in Volume /
+    # Price movement / Trading Window / Loss of share certificate / Governance updates).
+    # Checked BEFORE text patterns so exchange queries mentioning "acquisition" stay NONE/0.
+    if desc_lc in V4_ROUTINE_DESCS_EXACT:
+        return ("NONE", 0, "Routine Disclosure")
+
+    # Priority 0b: SAST / Takeover Regulations handling (ONLY inside SAST/Takeover context;
+    # SEBI LODR Reg 30 disclosures are NEVER matched here).
+    has_sast_ctx = ("takeover" in desc_lc) or bool(_V4_SAST_CONTEXT_RE.search(combined_text))
+    if has_sast_ctx:
+        is_open_offer = bool(_V4_OPEN_OFFER_TERMS_RE.search(combined_text)) or bool(
+            _V4_SAST_OPEN_OFFER_REGS_RE.search(combined_text)
+        )
+        if is_open_offer:
+            return ("CATALYST", 1, "Acquisition (Third-Party)")
+        if _V4_SAST_ROUTINE_REGS_RE.search(combined_text) or _V4_SAST_ENCUMBRANCE_RE.search(combined_text):
+            return ("NONE", 0, "Routine Disclosure")
+        if desc_lc == "disclosure under sebi takeover regulations":
+            return ("NONE", 0, "Routine Disclosure")
+
+    # Priority 0c: Dividend TDS / tax deduction shareholder circular
+    if re.search(
+        r"\b(?:tax\s+deduction\s+on\s+dividend|tds\s+on\s+dividend|"
+        r"deduction\s+of\s+tax\s+at\s+source\s+on\s+dividend|"
+        r"intimation\s+on\s+tax\s+deduction|tax\s+deducted\s+at\s+source\s+on\s+dividend|"
+        r"communication\s+to\s+shareholders\s*-\s*intimation\s+on\s+tax)\b",
+        combined_text,
+        re.IGNORECASE,
+    ):
+        return ("NONE", 0, "Routine Disclosure")
+
+    # Priority 0d: Exact scheduled NSE desc (reported separately; is_material=0 for primary)
+    if desc_lc in V4_SCHEDULED_DESCS_EXACT:
+        return ("CATALYST", 0, V4_SCHEDULED_DESCS_EXACT[desc_lc])
+
+    # Priority 0e: Exact negative / regulatory / litigation NSE desc (is_material=0 for primary)
+    if desc_lc in V4_NEGATIVE_DESCS_EXACT:
+        return ("CATALYST", 0, V4_NEGATIVE_DESCS_EXACT[desc_lc])
+
+    # Priority 0f: Routine text patterns (for generic desc like Updates / General Updates / Press Release)
+    for pattern, cat_name in ROUTINE_TEXT_PATTERNS:
+        if re.search(pattern, combined_text, re.IGNORECASE):
+            return ("NONE", 0, cat_name)
+    if re.search(r"\b(?:submission\s+of\s+newspaper|newspaper\s+publication|notice\s+published)\b", combined_text, re.IGNORECASE):
+        return ("NONE", 0, "Routine Disclosure")
+    if re.search(r"\b(?:transcript\s+of\s+(?:conference|concall|analyst)|audio\s+recording|video\s+recording)\b", combined_text, re.IGNORECASE):
+        return ("NONE", 0, "Routine Disclosure")
+
+    # Priority 1a: Order Win (exact NSE descs + text patterns) — POSITIVE UNSCHEDULED-MATERIAL
+    if desc_lc in V4_ORDER_WIN_DESCS_EXACT or any(
+        k in desc_lc for k in ("bagging/receiving of order", "awarding of order", "award of order", "order / contract", "bagging order")
+    ) or re.search(
+        r"\b(?:order\s+win|award\s+of\s+contract|signs?\s+contract|bags?\s+(?:new\s+)?orders?|"
+        r"secures?\s+(?:export\s+|new\s+)?orders?|receives?\s+(?:new\s+)?orders?|letter\s+of\s+award|"
+        r"contract\s+with|entered\s+into\s+(?:a\s+)?contract|construction\s+and\s+sale\s+of|"
+        r"award\s+of\s+(?:contract|order)|commercial\s+contract|signs?\s+ppa)\b",
+        combined_text,
+        re.IGNORECASE,
+    ):
+        return ("CATALYST", 1, "Order Win")
+
+    # Priority 1b: Credit Rating sub-categorization (upgrade/assignment only = 1)
+    if "credit rating" in desc_lc or re.search(
+        r"\b(?:crisil|icra|care\s+ratings?|india\s+ratings?|infomerics|acuite)\b", combined_text, re.IGNORECASE
+    ):
+        if re.search(
+            r"\b(?:upgrade|upgraded|up-grade|revision\s+upwards?|revised\s+upwards?|"
+            r"assigned\s+(?:a\s+)?(?:new\s+)?rating|assignment\s+of\s+rating)\b",
+            combined_text,
+            re.IGNORECASE,
+        ):
+            return ("CATALYST", 1, "Credit Rating (Upgrade)")
+        if re.search(r"\b(?:downgrade|downgraded|down-grade|revision\s+downwards?|revised\s+downwards?)\b", combined_text, re.IGNORECASE):
+            return ("CATALYST", 0, "Credit Rating (Downgrade)")
+        if re.search(r"\b(?:reaffirm|re-affirm|reaffirmed|re-affirmed|revalidated|withdrawal|withdrawn|stable\s+outlook)\b", combined_text, re.IGNORECASE):
+            return ("NONE", 0, "Credit Rating (Reaffirmation)")
+        return ("NONE", 0, "Credit Rating (Other)")
+
+    # Priority 1c: Production Commencement — POSITIVE UNSCHEDULED-MATERIAL
+    if any(k in desc_lc for k in ("commercial production", "commencement of commercial")) or re.search(
+        r"\b(?:commencement\s+of\s+commercial\s+production|commercial\s+production|"
+        r"operationalization\s+of\s+facility|plant\s+commissioning|capacity\s+commissioning)\b",
+        combined_text,
+        re.IGNORECASE,
+    ):
+        return ("CATALYST", 1, "Production Commencement")
+
+    # Priority 1d: Acquisition / M&A (third-party only = 1; intra-group/JV/disinvestment = 0)
+    if _V4_OPEN_OFFER_TERMS_RE.search(combined_text) or any(
+        k in desc_lc for k in ("acquisition", "amalgamation", "merger", "takeover", "disinvestment", "diversification/disinvestment", "open offer")
+    ) or re.search(r"\b(?:acqui(?:re[ds]?|sition)|amalgamation|merger|takeover)\b", combined_text, re.IGNORECASE):
+        src_for_neg = clean_text if clean_text else combined_text
+        if re.search(
+            r"\b(?:divest(?:ed|ment|ing)?|disinvest(?:ed|ment|ing)?|slump\s+sale|"
+            r"sale\s+of\s+(?:a\s+)?(?:subsidiary|division|business|manufacturing|shares?|stake)|"
+            r"stake\s+sale|share\s+sale)\b",
+            src_for_neg,
+            re.IGNORECASE,
+        ) and not re.search(r"\b(?:agreement\s+to\s+acquire|acquires?\b|completed\s+acquisition)\b", clean_text, re.IGNORECASE):
+            return ("CATALYST", 0, "Disinvestment")
+        if re.search(
+            r"\b(?:wholly\s+owned\s+subsidiary|intra-group|step-down\s+subsidiary|"
+            r"incorporation\s+of\s+(?:a\s+)?subsidiary|investment\s+in\s+subsidiary|"
+            r"joint\s+venture|formation\s+of\s+(?:a\s+)?jv)\b",
+            combined_text,
+            re.IGNORECASE,
+        ) and not re.search(r"\b(?:third[- ]party|independent\s+entity|agreement\s+to\s+acquire)\b", clean_text, re.IGNORECASE):
+            return ("CATALYST", 0, "Acquisition (Intra-Group/JV)")
+        return ("CATALYST", 1, "Acquisition (Third-Party)")
+
+    # Priority 1e: Regulatory Approval — POSITIVE UNSCHEDULED-MATERIAL
+    if re.search(
+        r"\b(?:usfda|establishment\s+inspection|eir\s+with\s+vai|regulatory\s+approval|patent\s+grant|product\s+approval)\b",
+        combined_text,
+        re.IGNORECASE,
+    ):
+        return ("CATALYST", 1, "Regulatory Approval")
+
+    # Priority 1f: Fund Raising (separate bucket, is_material=0 for primary positive)
+    if any(k in desc_lc for k in ("fund raising", "preferential issue", "rights issue", "qualified institutions placement")) or re.search(
+        r"\b(?:fund\s+rais(?:ing|e)|qip|preferential\s+(?:issue|allotment)|rights\s+issue|commercial\s+paper|ncd\s+issu|warrants?\s+allotment)\b",
+        combined_text,
+        re.IGNORECASE,
+    ):
+        return ("CATALYST", 0, "Fund Raising")
+
+    # Priority 1g: Scheduled text patterns (Financial Results / Board Meeting / Dividend)
+    if re.search(
+        r"\b(?:financial\s+results?|quarterly\s+results?|q[1-4]\s+results?|limited\s+review|annual\s+results?|"
+        r"board\s+meeting|outcome\s+of\s+board|dividend|bonus\s+issue|stock\s+split|buyback)\b",
+        combined_text,
+        re.IGNORECASE,
+    ):
+        return ("CATALYST", 0, "Board Meeting" if "board" in combined_text or "dividend" in combined_text else "Financial Results")
+
+    # Priority 1h: Negative / Regulatory Action text patterns
+    if re.search(
+        r"\b(?:penalty\s+imposed|show\s+cause\s+notice|customs\s+demand|gst\s+demand|income\s+tax\s+demand|search\s+and\s+seizure)\b",
+        combined_text,
+        re.IGNORECASE,
+    ):
+        return ("CATALYST", 0, "Regulatory Action")
+
+    # Priority 2: Fallback
+    if any(k in combined_text for k in ("update", "action", "order passed", "launch", "subsidiary", "intimation")):
+        return ("UNCLEAR", 0, "General Update")
+
+    return ("UNCLEAR", 0, "Unclassified")
+
+
 
 def classify_catalyst(desc: Optional[str] = None,
                       text: Optional[str] = None,
@@ -556,9 +849,10 @@ def fetch_nse_announcements(symbol: str, from_date: date, to_date: date) -> List
     if cache_key in _FILINGS_CACHE:
         return _FILINGS_CACHE[cache_key]
 
+    encoded_sym = urllib.parse.quote(symbol, safe="")
     url = (
         f"https://www.nseindia.com/api/corporate-announcements?"
-        f"index=equities&symbol={symbol}&from_date={from_str}&to_date={to_str}"
+        f"index=equities&symbol={encoded_sym}&from_date={from_str}&to_date={to_str}"
     )
     session = get_nse_session()
 

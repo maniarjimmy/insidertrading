@@ -150,8 +150,13 @@ flowchart TD
    * **Strictly Local**: Run entirely on local workstations via CLI (`python scripts/run_historical_backtest.py`), consuming **0 GitHub Actions runner minutes**.
    * **Storage Footprint**: Cached daily Bhavcopy ZIPs (~1 MB/day = ~250 MB/year, ~500 MB for 24 months).
    * **Runtime & Throttling**: Batch downloads with session reuse and disk caching run in 15–30 minutes locally.
-3. **Rigorous Signal Evaluation & Pre-Registration (prereg-v8.1 — Audit Correction to prereg-v8)**:
-   * *Tag Note*: Annotated tags `classifier-v3` and `prereg-v8` remain unmoved at commit `05b4246`. This amendment (`prereg-v8.1`) retracts hardcoded/erroneous numbers introduced in `05b4246` and replaces them with verified, zero-hardcoding script outputs.
+3. **Rigorous Signal Evaluation & Pre-Registration (prereg-v9)**:
+   * *Tag Note*: Annotated tags `classifier-v3`, `prereg-v8`, and `prereg-v8.1` remain unmoved. Draft `classifier-v4` is implemented in `filings.py` (unfrozen, NOT tagged yet pending user review of the 95% `desc` table and hand-labeled batches).
+   * *prereg-v9 Audits*:
+     - Archives & Calendars (`output/audit/archives_and_calendars_2021_2025_7f092e3.txt`): `b746ed190d979bc66948eb10f1e5834d1285f1e8ae94250c322019e1b00db41f`
+     - `classifier-v4` 95% `desc` Mapping & Composition (`output/audit/classifier_v4_mapping_and_composition_7f092e3.txt`): `c84e8948991198207c77efa137680ab452e0960c34f3ac32c7b99b664e63a270`
+     - Splits, 10d Cooldown & Matching (`output/audit/splits_cooldown_matching_7f092e3.txt`): `19404c93f0642b24116b31573e478c5dca5141d8b6361d567db07bf97eccd1e1`
+     - `v4` `P0`, Lift & Return MDE, `UNCLEAR` Audit (`output/audit/v4_p0_and_mde_7f092e3.txt`): `8e0d6fa3e67172fff50ab07e8b2ede7b82e027aa735a460ef619ed1331af7809`
    * **Provenance Manifest & Formal Retraction Ledger (Items 1, 4e, 5a, 5b, 5c, 5d, 6a, 6b, 6c, 6d, 6e)**:
      - The earlier 20-row precision audit table presented in Round 8 (referencing CIPLA, TRENT, BEL, HAVELLS, POLYCAB, DIXON, APOLLOHOSP, MAXHEALTH, L&TFH) is **formally retracted**. An exhaustive audit of `output/scanner.db` (`output/audit/provenance_manifest_bf85152.txt`) confirmed only POLYCAB (Flag ID 140) and TRENT (Flag ID 21) exist in `flags` (both with 0 controls in DB); the remaining 7 symbols have 0 occurrences across `flags`, `outcomes`, and `controls`.
      - The 80-row self-graded recall audit and its claimed 95% metric are **formally retracted**. Recall will NOT be claimed from self-graded audits; empirical classification fidelity will be established against the user hand-labeled sets (`output/labeling_batch.csv` and `output/labeling_batch_2021_2024.csv`).
@@ -261,13 +266,12 @@ flowchart TD
      - **Questions Answered**:
        1. **Primary A (Announcement Lift)**: *"Do price/volume moves precede material news?"* Tests information leakage and insider trading mechanisms.
        2. **Primary B (Forward Excess Return)**: *"Is there a tradable post-move return edge?"* Tests economic exploitability and profitability of the anomaly post-move.
-     - **Multiple-Testing Correction (Holm-Bonferroni Method)**:
+     - **Multiple-Testing Correction (Fixed Holm-Bonferroni Order — prereg-v9)**:
        - Evaluating two co-primaries at independent $\alpha = 0.05$ inflates family-wise error rate to ~0.0975.
-       - Decision Rule: Both hypotheses are tested with Holm-Bonferroni step-down adjustment starting at $\alpha = 0.025$ (one-sided):
-         * Sort $p$-values: $p_{(1)} \le p_{(2)}$.
-         * Step 1: Reject $H_{0(1)}$ if $p_{(1)} < 0.025$ ($\alpha / 2$). If not rejected, stop (neither declared significant).
-         * Step 2: If $H_{0(1)}$ is rejected, reject $H_{0(2)}$ if $p_{(2)} < 0.05$ ($\alpha / 1$).
-       - Sizing target: 1.25x lift and +1.50% excess return serve as sizing targets; confirmation gate is statistical significance under Holm adjustment.
+       - **Fixed Order Decision Rule** (one-sided):
+         * **Step 1 (Primary A — Announcement Lift)**: Tested FIRST at $\alpha = 0.025$. If $p_A \ge 0.025$, stop (neither co-primary is declared confirmed).
+         * **Step 2 (Primary B — Forward Excess Return)**: Tested ONLY if $p_A < 0.025$, at $\alpha = 0.05$.
+       - Sizing targets: 1.25x lift and +1.50% excess return remain sizing benchmarks only; confirmation requires fixed-order Holm significance.
      - **Inference, Clustering & Robustness**:
        - Return regressions use two-way date- and symbol-clustered standard errors (Cameron-Gelbach-Miller).
        - Forward excess returns are winsorized at 1st and 99th percentiles.
@@ -348,7 +352,7 @@ flowchart TD
      1. **Primary Signal**: Price return $r_{\text{day}} \in [+4.0\%, +15.0\%]$, Volume multiple $V / \text{SMA}_{20}(V) \ge 2.0\text{x}$, Series `EQ`.
      2. **Matching Protocol**: 1:1 nearest-neighbor matching on 20-day Average Daily Turnover quintile ($\pm 20\%$) and 60-day historical volatility quintile ($\pm 20\%$) on the SAME scan date $T$.
      3. **Control Uniqueness**: Zero reuse of the same symbol on the same scan date; symbol reuse capped at $\le 3\text{x}$ per symbol per calendar year.
-     4. **Repeat-Flag Cooldown**: 5-trading-day cooldown on the same symbol (initial flag retained).
+     4. **Repeat-Flag Cooldown**: **10-trading-day** cooldown on the same symbol (initial flag retained; prevents overlapping `[T+1, T+10]` windows).
      5. **Corporate Action Exclusions**: Flags and controls within ex-date $\pm 2$ trading days of stock splits, bonus issues, or rights issues are strictly excluded.
      6. **Clean-Pair Definition**: Both flag and matched control must have NO positive unscheduled-material corporate filing in $[T-3, T\text{ 17:15 IST}]$ evaluated under `classifier-v3`. Both must possess verified $T+1$ Open price and full $T+1..T+10$ OHLCV candle history.
      7. **Standardized Window Labels**: Every table must report Pre-Move Window ($[T-3, T\text{ 17:15 IST}]$ baseline or $[T-10, T\text{ 17:15 IST}]$ sensitivity) and Forward Horizon ($[T+1, T+10]$ primary or $[T+1, T+3]$ secondary).
@@ -356,7 +360,24 @@ flowchart TD
         - **Stage 1a**: Pure Price, Volume, and Corporate Action Matching. Generates raw flags, matches controls under Cap $C=3$, computes covariate balance (SMDs on Turnover, Volatility, $\log(\text{Close})$). Zero announcements accessed.
         - **Stage 1b**: Pre-Move Cleanliness Filtering. Filters pairs for pre-move cleanliness under frozen `classifier-v3`. Runs ONLY after `classifier-v3` is frozen and user hand-labels are scored.
         - **Stage 2**: Evaluates forward outcomes in $[T+1, T+10]$ strictly after Stage 1 artifact approval and user hand-label scoring. Zero rule changes after unblinding.
-     9. **Stage 1a Code and Config SHA-256 Hashes (`output/audit/item6_mde_and_hashes_v2_05b4246.txt`)**:
+     - **Stage 1b Prior-12m Balance Gate**: Standardized Mean Difference ($|\text{SMD}| < 0.10$) on prior-12-month `classifier-v4` positive-unscheduled filing count (preliminary 244-symbol subset: 2022 `SMD = -0.0973`, 2024 `SMD = +0.0408`).
+     - **Inference Scope**: Statistical inference applies strictly to **matched flags**; unmatched outliers (higher ADTV/Vol60) are reported separately by year.
+     - **Split/Bonus Adjustment**: Prices AND volumes are backwards-adjusted for splits/bonuses BEFORE computing `SMA20(V)`, `Vol60`, `ADTV20`, and daily returns (plus `ex-date ± 2` trading days exclusion for `SPLIT`, `BONUS`, `RIGHTS`).
+     - **Repeat-Flag Cooldown**: **10 trading days** per symbol (updated from 5 to eliminate overlapping `[T+1, T+10]` windows).
+     - **Data Completeness Verified (2021–2025, real in-file `DATE1`/`TradDt` validation, `0.00%` failed)**: 2021 `247` reg (`14` dupes), 2022 `247` reg + `1` Muhurat (`11` dupes, `1` XLSX `2022-08-08`), 2023 `245` reg (`15` dupes), 2024 `245` reg + `1` Muhurat, 2025 `247` reg + `1` Muhurat. All 5 years PASS `<= 2%` missing gate.
+     - **Stage 1a Code & Rehearsal Hashes**:
+       - `scripts/run_historical_backtest.py`: `44103aeb76cd082fa5a5af1b0a9f871dbc9e3fb30d3bab8871a544efd4f5d5ac`
+       - `output/backtest_stage1a_2022_rehearsal.csv`: `2ce784aebb43a8b69392346f7d933fa8d1a16828940b54e9ff157c24c12aacb5` (`1,889` flags, `1,753` matched pairs, `92.8%`, `SMD_ADTV=+0.0040`, `SMD_Vol=+0.0277`, `SMD_lnP=-0.0085`).
+       - `data/nifty500.csv`: `ce189e60a456f0bed432fa9dbe5007d2865a901586aa37354172bfa29d7c5800`
+       - `data/nse_holidays_2021.json`: `69e5d640287b924347e031a978ecb29c5fa4bcd1b880bafd11318cb9ba7c5c10`
+       - `data/nse_holidays_2022.json`: `e0fa06728bcce4845fe56946d30fce21c19335f610399fec2e0d8b21c4fa57b4`
+       - `data/nse_holidays_2023.json`: `b3bf726e0c25159d270a71c27655d555dc9cf898fdb8901c4d467fb390ba3361`
+       - `data/nse_holidays_2024.json`: `9b5a45735da592aebe23b7fd08309aa8fe72a6d645cdb4285a41bad28290bfdb`
+       - `data/nse_holidays_2025.json`: `36ee352a107dfdd74c40153f365241ce1bb478cd3fb2b277b87671f830d5bf8f`
+     - **Dual Co-Primary MDE (under draft `classifier-v4`, `P0 = 6.03% [5.28%, 6.88%]`, 10d cooldown)**:
+       - Primary A (Lift, `alpha=0.025`, Jensen-recentered symbol-clustered `SymSD=0.60`): at `N=5,000`, `MDE=1.24x`; at `N=8,885` (5yr pre-cleanliness proxy), `MDE=1.18x`.
+       - Primary B (Excess Return, blinded control-vs-control winsorized SD = `10.20%`): at `N=8,885`, `DEFF=1.5`, `alpha=0.05`: `MDE=+0.33%` (`alpha=0.025`: `+0.37%`).
+     - **Stage 1a Code Hashes (unchanged core modules)**:
         - `config.py`: `e5757e345829f46ee71ab8d440504ecba49f0b27078dcd6137c490edd8d0f889`
         - `holidays.py`: `302bcdfd1290d7c935f5bfca32ad57740691109f86e1b766530e0e4130094df7`
         - `corporate_actions.py`: `df10d62f33c76c7fdb2148d1ae38616856a0673aee54b7612c13b13bb6be2bcb`
