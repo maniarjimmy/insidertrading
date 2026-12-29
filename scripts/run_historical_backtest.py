@@ -45,7 +45,24 @@ logger = setup_logging("backtest_stage1a")
 
 CACHE_BHAV_ROOT = os.path.join(BASE_DIR, "output", "cache", "bhavcopy")
 CACHE_CA_YEAR_DIR = os.path.join(BASE_DIR, "output", "cache", "corporate_actions_yearly")
+CACHE_ISIN_DIR = os.path.join(BASE_DIR, "output", "cache", "isin_maps")
 DEFAULT_NIFTY500_PATH = os.path.join(BASE_DIR, "data", "nifty500.csv")
+
+
+def is_equity_isin(isin: Optional[str]) -> bool:
+    """Keep ordinary equity shares only: INE* with security-type '01' at [7:9].
+    Excludes INF* funds/ETFs, IN9* DVRs/PP, INE*25* REITs, INE*23* InvITs, NCDs ('07'), and blanks."""
+    s = (isin or "").strip().upper()
+    return len(s) == 12 and s.startswith("INE") and s[7:9] == "01"
+
+
+def load_year_isin_map(year: int) -> Dict[str, Dict[str, str]]:
+    """Load cached date-keyed symbol -> ISIN map for sec_bhavdata years (2021-2023)."""
+    p = os.path.join(CACHE_ISIN_DIR, f"isin_{year}.json")
+    if os.path.exists(p):
+        with open(p, "r", encoding="utf-8") as fp:
+            return json.load(fp)
+    return {}
 
 KNOWN_WEEKDAY_MUHURAT = {
     date(2021, 11, 4),
@@ -186,6 +203,7 @@ def parse_uddip_zip(path: str) -> Tuple[Optional[date], Dict[str, Dict[str, floa
                                 "prev_close": prv_p,
                                 "vol": vol,
                                 "turnover": turnover,
+                                "isin": (row.get("ISIN") or "").strip().upper(),
                             }
                     except (ValueError, TypeError):
                         pass
@@ -202,8 +220,9 @@ def load_year_bhavcopy(year: int, exclude_partial: bool = True) -> Tuple[List[da
     if not os.path.isdir(yr_dir):
         raise FileNotFoundError(f"Bhavcopy cache missing for {year}: {yr_dir}")
 
-    data_by_date: Dict[date, Dict[str, Dict[str, float]]] = {}
+    data_by_date: Dict[date, Dict[str, Dict[str, Any]]] = {}
     rejected: List[Tuple[date, Optional[date]]] = []
+    isin_map = load_year_isin_map(year) if year < 2024 else {}
 
     for fname in sorted(os.listdir(yr_dir)):
         fpath = os.path.join(yr_dir, fname)
@@ -218,6 +237,9 @@ def load_year_bhavcopy(year: int, exclude_partial: bool = True) -> Tuple[List[da
                 found_d, stocks = parse_xlsx_sec_bhav(fpath)
             else:
                 found_d, stocks = parse_csv_sec_bhav(fpath)
+            day_isins = isin_map.get(req_d.isoformat(), {})
+            for sym, rec in stocks.items():
+                rec["isin"] = day_isins.get(sym, "")
         else:
             continue
 
@@ -368,7 +390,7 @@ def compute_smd(vals_t: List[float], vals_c: List[float]) -> float:
 
 def run_stage1a_on_dataset(
     dates: List[date],
-    raw_data_by_date: Dict[date, Dict[str, Dict[str, float]]],
+    raw_data_by_date: Dict[date, Dict[str, Dict[str, Any]]],
     actions: List[Dict[str, Any]],
     nifty500_symbols: Set[str],
     apply_splits: bool = True,
@@ -383,30 +405,81 @@ def run_stage1a_on_dataset(
     vol_tol: float = 0.20,
     control_cap_per_year: int = 3,
     ca_window_days: int = 2,
+    exclude_today_baseline: bool = True,
+    require_equity_isin: bool = True,
+    unexplained_jump_pct: float = 35.0,
+    unexplained_excl_days: int = 60,
 ) -> Dict[str, Any]:
     """
     Pure Stage 1a engine: detects flags, matches controls, reports covariate SMDs
     and unmatched characteristics. ZERO announcements, ZERO forward outcomes.
+    - Equities-only (INE*, isin[7:9]=='01', series EQ) applied BEFORE turnover ranking.
+    - exclude_today_baseline=True matches live main:scanner.py (prior 20 sessions excluding T).
+    - Any unexplained |adj close-to-close return| > 35% day excludes that symbol for next 60 sessions.
     """
-    if apply_splits:
-        data_by_date, applied_splits = apply_split_bonus_adjustment(dates, raw_data_by_date, actions)
+    # Filter to equity-only ISINs BEFORE split adjustment, ranking, and signals
+    excluded_non_equity: Dict[int, Set[str]] = defaultdict(set)
+    if require_equity_isin:
+        filt_raw: Dict[date, Dict[str, Dict[str, Any]]] = {}
+        for d in dates:
+            day_out: Dict[str, Dict[str, Any]] = {}
+            for sym, m in raw_data_by_date[d].items():
+                if is_equity_isin(m.get("isin")):
+                    day_out[sym] = m
+                else:
+                    excluded_non_equity[d.year].add(sym)
+            filt_raw[d] = day_out
     else:
-        data_by_date, applied_splits = raw_data_by_date, 0
+        filt_raw = raw_data_by_date
+
+    if apply_splits:
+        data_by_date, applied_splits = apply_split_bonus_adjustment(dates, filt_raw, actions)
+    else:
+        data_by_date, applied_splits = filt_raw, 0
 
     date_idx = {d: i for i, d in enumerate(dates)}
     excluded_ca: Set[Tuple[str, date]] = set()
+    ca_near_dates: Set[Tuple[str, date]] = set()
     for a in actions:
         if a.get("action_type") not in ("SPLIT", "BONUS", "RIGHTS"):
             continue
         ex_d = date.fromisoformat(a["ex_date"])
-        # Map to first trading date on/after ex_d if ex_d fell on weekend/holiday
         idx = date_idx.get(ex_d)
+        if idx is None:
+            idx = next((i for i, dd in enumerate(dates) if dd >= ex_d), None)
         if idx is None:
             continue
         for off in range(-ca_window_days, ca_window_days + 1):
             ni = idx + off
             if 0 <= ni < len(dates):
                 excluded_ca.add((a["symbol"], dates[ni]))
+        for off in range(-5, 6):
+            ni = idx + off
+            if 0 <= ni < len(dates):
+                ca_near_dates.add((a["symbol"], dates[ni]))
+
+    # Pre-scan for unexplained |adjusted close-to-close return| > unexplained_jump_pct
+    excluded_jump: Set[Tuple[str, date]] = set()
+    unexplained_jump_events: List[Dict[str, Any]] = []
+    if unexplained_jump_pct > 0 and unexplained_excl_days > 0:
+        prev_cls_map: Dict[str, float] = {}
+        for idx, d in enumerate(dates):
+            for sym, m in data_by_date[d].items():
+                pc = prev_cls_map.get(sym)
+                c = m["close"]
+                if pc is not None and pc > 0 and c > 0:
+                    adj_r = (c - pc) / pc * 100.0
+                    if abs(adj_r) > unexplained_jump_pct and (sym, d) not in ca_near_dates:
+                        unexplained_jump_events.append({
+                            "date": d.isoformat(),
+                            "year": d.year,
+                            "symbol": sym,
+                            "isin": m.get("isin", ""),
+                            "adj_ret_pct": round(adj_r, 2),
+                        })
+                        for k in range(idx, min(len(dates), idx + unexplained_excl_days + 1)):
+                            excluded_jump.add((sym, dates[k]))
+                prev_cls_map[sym] = c
 
     turn_hist: Dict[str, List[float]] = defaultdict(list)
     vol_hist: Dict[str, List[float]] = defaultdict(list)
@@ -414,6 +487,7 @@ def run_stage1a_on_dataset(
     last_flag_idx: Dict[str, int] = {}
     ctrl_usage_by_yr: Dict[int, Counter] = defaultdict(Counter)
 
+    raw_flags_no_cd_by_yr: Counter = Counter()
     raw_flags: List[Dict[str, Any]] = []
     matched_pairs: List[Dict[str, Any]] = []
     unmatched_flags: List[Dict[str, Any]] = []
@@ -423,18 +497,22 @@ def run_stage1a_on_dataset(
     for idx, d in enumerate(dates):
         day_data = data_by_date[d]
         for sym, m in day_data.items():
-            # Compute adjusted daily return from consecutive closes if available (robust across ex-date)
             turn_hist[sym].append(m["turnover"])
             vol_hist[sym].append(m["vol"])
             prev_c = m["prev_close"]
             pct_chg = (m["close"] - prev_c) / prev_c * 100.0 if prev_c > 0 else 0.0
             ret_hist[sym].append(pct_chg / 100.0)
 
-        if idx < 20:
+        min_hist_needed = 21 if exclude_today_baseline else 20
+        if idx < (20 if exclude_today_baseline else 19):
             continue
 
-        adtv_20 = {s: sum(h[-20:]) / 20.0 for s, h in turn_hist.items() if len(h) >= 20}
-        sma_v20 = {s: sum(h[-20:]) / 20.0 for s, h in vol_hist.items() if len(h) >= 20}
+        if exclude_today_baseline:
+            adtv_20 = {s: sum(turn_hist[s][-21:-1]) / 20.0 for s in day_data if len(turn_hist[s]) >= min_hist_needed}
+            sma_v20 = {s: sum(vol_hist[s][-21:-1]) / 20.0 for s in day_data if len(vol_hist[s]) >= min_hist_needed}
+        else:
+            adtv_20 = {s: sum(h[-20:]) / 20.0 for s, h in turn_hist.items() if len(h) >= min_hist_needed}
+            sma_v20 = {s: sum(h[-20:]) / 20.0 for s, h in vol_hist.items() if len(h) >= min_hist_needed}
 
         ranked = sorted(adtv_20.keys(), key=lambda s: adtv_20[s], reverse=True)
         ranks = {s: i + 1 for i, s in enumerate(ranked)}
@@ -460,17 +538,18 @@ def run_stage1a_on_dataset(
             sv = sma_v20.get(sym, 0.0)
             if not (rank_low <= rk <= rank_high and adtv >= min_adtv_inr):
                 continue
-            if (sym, d) in excluded_ca:
+            if (sym, d) in excluded_ca or (sym, d) in excluded_jump:
                 continue
-            # Use adjusted pct_chg (most recent entry in ret_hist)
             pct_chg = ret_hist[sym][-1] * 100.0
             vr = (m["vol"] / sv) if sv > 0 else 0.0
             if min_pct <= pct_chg <= max_pct and vr >= min_vol_ratio:
+                raw_flags_no_cd_by_yr[d.year] += 1
                 if idx - last_flag_idx.get(sym, -999999) >= cooldown_days:
                     fobj = {
                         "date": d.isoformat(),
                         "year": d.year,
                         "symbol": sym,
+                        "isin": m.get("isin", ""),
                         "pct_chg": round(pct_chg, 4),
                         "vol_ratio": round(vr, 4),
                         "close": round(m["close"], 2),
@@ -492,16 +571,18 @@ def run_stage1a_on_dataset(
         for sym in ranked:
             rk = ranks[sym]
             if rank_low <= rk <= rank_high and adtv_20[sym] >= min_adtv_inr:
-                if sym in day_data and sym not in day_flagged and (sym, d) not in excluded_ca:
+                if sym in day_data and sym not in day_flagged and (sym, d) not in excluded_ca and (sym, d) not in excluded_jump:
                     control_candidate_syms.add(sym)
                     if ctrl_usage[sym] < control_cap_per_year:
                         ctrl_pool.append({
                             "symbol": sym,
+                            "isin": day_data[sym].get("isin", ""),
                             "adtv_20d": adtv_20[sym],
                             "vol_60d": vol_60.get(sym, 0.0),
                             "close": day_data[sym]["close"],
                             "log_close": math.log(day_data[sym]["close"]),
                             "rank": rk,
+                            "in_nifty500": sym in nifty500_symbols,
                         })
 
         used_today: Set[str] = set()
@@ -524,6 +605,7 @@ def run_stage1a_on_dataset(
                     "scan_date": fobj["date"],
                     "year": fobj["year"],
                     "flag_symbol": fobj["symbol"],
+                    "flag_isin": fobj["isin"],
                     "flag_pct_chg": fobj["pct_chg"],
                     "flag_vol_ratio": fobj["vol_ratio"],
                     "flag_close": fobj["close"],
@@ -533,11 +615,13 @@ def run_stage1a_on_dataset(
                     "flag_rank": fobj["rank"],
                     "flag_in_nifty500": int(fobj["in_nifty500"]),
                     "ctrl_symbol": ch["symbol"],
+                    "ctrl_isin": ch["isin"],
                     "ctrl_close": round(ch["close"], 2),
                     "ctrl_log_close": round(ch["log_close"], 6),
                     "ctrl_adtv_20d": round(ch["adtv_20d"], 2),
                     "ctrl_vol_60d": round(ch["vol_60d"], 6),
                     "ctrl_rank": ch["rank"],
+                    "ctrl_in_nifty500": int(ch["in_nifty500"]),
                 })
             else:
                 unmatched_flags.append(fobj)
@@ -545,21 +629,27 @@ def run_stage1a_on_dataset(
     smd_adtv = compute_smd([p["flag_adtv_20d"] for p in matched_pairs], [p["ctrl_adtv_20d"] for p in matched_pairs])
     smd_vol = compute_smd([p["flag_vol_60d"] for p in matched_pairs], [p["ctrl_vol_60d"] for p in matched_pairs])
     smd_lcls = compute_smd([p["flag_log_close"] for p in matched_pairs], [p["ctrl_log_close"] for p in matched_pairs])
+    smd_n500 = compute_smd([float(p["flag_in_nifty500"]) for p in matched_pairs], [float(p["ctrl_in_nifty500"]) for p in matched_pairs])
 
     return {
         "sessions": len(dates),
-        "effective_sessions": max(0, len(dates) - 20),
+        "effective_sessions": max(0, len(dates) - (20 if exclude_today_baseline else 19)),
         "applied_splits": applied_splits,
+        "raw_flags_no_cd_by_yr": dict(sorted(raw_flags_no_cd_by_yr.items())),
         "raw_flags": raw_flags,
         "matched_pairs": matched_pairs,
         "unmatched_flags": unmatched_flags,
         "flagged_syms": flagged_syms,
         "control_candidate_syms": control_candidate_syms,
         "universe_syms": flagged_syms | control_candidate_syms,
+        "excluded_non_equity_by_yr": {y: sorted(s) for y, s in sorted(excluded_non_equity.items())},
+        "unexplained_jump_events": unexplained_jump_events,
+        "ctrl_usage_by_yr": {y: dict(c) for y, c in sorted(ctrl_usage_by_yr.items())},
         "smds": {
             "adtv_20d": round(smd_adtv, 4),
             "vol_60d": round(smd_vol, 4),
             "log_close": round(smd_lcls, 4),
+            "in_nifty500": round(smd_n500, 4),
         },
     }
 
@@ -568,9 +658,9 @@ def write_pairs_csv(pairs: List[Dict[str, Any]], out_path: str) -> str:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     fields = [
         "scan_date", "year",
-        "flag_symbol", "flag_pct_chg", "flag_vol_ratio", "flag_close", "flag_log_close",
+        "flag_symbol", "flag_isin", "flag_pct_chg", "flag_vol_ratio", "flag_close", "flag_log_close",
         "flag_adtv_20d", "flag_vol_60d", "flag_rank", "flag_in_nifty500",
-        "ctrl_symbol", "ctrl_close", "ctrl_log_close", "ctrl_adtv_20d", "ctrl_vol_60d", "ctrl_rank",
+        "ctrl_symbol", "ctrl_isin", "ctrl_close", "ctrl_log_close", "ctrl_adtv_20d", "ctrl_vol_60d", "ctrl_rank", "ctrl_in_nifty500",
     ]
     with open(out_path, "w", newline="", encoding="utf-8") as fp:
         w = csv.DictWriter(fp, fieldnames=fields)

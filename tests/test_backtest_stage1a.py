@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(BASE_DIR, "scripts"))
 from run_historical_backtest import (
     BacktestHarness,
     apply_split_bonus_adjustment,
+    is_equity_isin,
     run_stage1a_on_dataset,
 )
 
@@ -81,14 +82,63 @@ def test_cooldown_10_days_suppresses_repeat_flags():
     res5 = run_stage1a_on_dataset(
         dates, data, [], set(), apply_splits=False, cooldown_days=5,
         rank_low=1, rank_high=120, min_adtv_inr=1_000_000.0,
+        exclude_today_baseline=False, require_equity_isin=False,
     )
     res10 = run_stage1a_on_dataset(
         dates, data, [], set(), apply_splits=False, cooldown_days=10,
         rank_low=1, rank_high=120, min_adtv_inr=1_000_000.0,
+        exclude_today_baseline=False, require_equity_isin=False,
     )
     assert len(res5["raw_flags"]) == 3
     assert len(res10["raw_flags"]) == 2
     assert [f["date"] for f in res10["raw_flags"]] == [dates[22].isoformat(), dates[33].isoformat()]
+
+
+def test_is_equity_isin_filters_etfs_reits_invits_dvrs():
+    assert is_equity_isin("INE358U01012") is True     # ordinary equity
+    assert is_equity_isin("INF109KC1V59") is False    # ETF
+    assert is_equity_isin("INF204KB18W4") is False    # Liquid ETF
+    assert is_equity_isin("INE041025011") is False    # REIT ('25')
+    assert is_equity_isin("INE0GGX23010") is False    # InvIT ('23')
+    assert is_equity_isin("INE219X07223") is False    # NCD ('07')
+    assert is_equity_isin("IN9155A01020") is False    # DVR ('IN9')
+    assert is_equity_isin("") is False
+
+
+def test_unexplained_jump_excludes_next_60_sessions():
+    dates, data = _synth_market(n_days=50, n_syms=120)
+    # Unexplained -50% jump on SYM050 at day 25 (no corporate action)
+    data[dates[25]]["SYM050"]["close"] = 50.0
+    data[dates[25]]["SYM050"]["prev_close"] = 100.0
+    # Candidate flag on day 35 (within next 60 sessions) MUST be suppressed
+    data[dates[35]]["SYM050"]["close"] = 55.0
+    data[dates[35]]["SYM050"]["prev_close"] = 50.0
+    data[dates[35]]["SYM050"]["vol"] = 500_000.0
+    res = run_stage1a_on_dataset(
+        dates, data, [], set(), apply_splits=False, cooldown_days=10,
+        rank_low=1, rank_high=120, min_adtv_inr=1_000_000.0,
+        require_equity_isin=False, unexplained_jump_pct=35.0, unexplained_excl_days=60,
+    )
+    assert len(res["unexplained_jump_events"]) >= 1
+    assert all(f["symbol"] != "SYM050" for f in res["raw_flags"])
+
+
+def test_exclude_today_baseline_matches_live_scanner():
+    # Day 20 has 100k prior vol and 205k today vol -> ratio 2.05 (excl T) vs 1.95 (incl T)
+    dates, data = _synth_market(n_days=25, n_syms=120)
+    data[dates[21]]["SYM050"]["close"] = 108.0
+    data[dates[21]]["SYM050"]["prev_close"] = 100.0
+    data[dates[21]]["SYM050"]["vol"] = 205_000.0
+    res_excl = run_stage1a_on_dataset(
+        dates, data, [], set(), apply_splits=False, rank_low=1, rank_high=120,
+        min_adtv_inr=1_000_000.0, exclude_today_baseline=True, require_equity_isin=False,
+    )
+    res_incl = run_stage1a_on_dataset(
+        dates, data, [], set(), apply_splits=False, rank_low=1, rank_high=120,
+        min_adtv_inr=1_000_000.0, exclude_today_baseline=False, require_equity_isin=False,
+    )
+    assert len(res_excl["raw_flags"]) == 1
+    assert len(res_incl["raw_flags"]) == 0
 
 
 def test_full_stage1a_respects_lock_file():

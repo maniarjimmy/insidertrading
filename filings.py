@@ -577,10 +577,12 @@ def classify_catalyst_v4(desc: Optional[str] = None,
 
     # Priority 0b: SAST / Takeover Regulations handling (ONLY inside SAST/Takeover context;
     # SEBI LODR Reg 30 disclosures are NEVER matched here).
+    is_buyback_ctx = bool(re.search(r"\b(?:buy[- ]?back|post[- ]?buy[- ]?back)\b", combined_text, re.IGNORECASE))
     has_sast_ctx = ("takeover" in desc_lc) or bool(_V4_SAST_CONTEXT_RE.search(combined_text))
     if has_sast_ctx:
-        is_open_offer = bool(_V4_OPEN_OFFER_TERMS_RE.search(combined_text)) or bool(
-            _V4_SAST_OPEN_OFFER_REGS_RE.search(combined_text)
+        is_open_offer = (not is_buyback_ctx) and (
+            bool(_V4_OPEN_OFFER_TERMS_RE.search(combined_text))
+            or bool(_V4_SAST_OPEN_OFFER_REGS_RE.search(combined_text))
         )
         if is_open_offer:
             return ("CATALYST", 1, "Acquisition (Third-Party)")
@@ -630,7 +632,9 @@ def classify_catalyst_v4(desc: Optional[str] = None,
     ):
         return ("CATALYST", 1, "Order Win")
 
-    # Priority 1b: Credit Rating sub-categorization (upgrade/assignment only = 1)
+    # Priority 1b: Credit Rating sub-categorization (exclude ESG ratings; upgrade/assignment only = 1)
+    if re.search(r"\b(?:esg\s+ratings?|crisil\s+esg|icra\s+esg|care\s+esg)\b", combined_text, re.IGNORECASE):
+        return ("NONE", 0, "ESG Rating")
     if "credit rating" in desc_lc or re.search(
         r"\b(?:crisil|icra|care\s+ratings?|india\s+ratings?|infomerics|acuite)\b", combined_text, re.IGNORECASE
     ):
@@ -655,6 +659,12 @@ def classify_catalyst_v4(desc: Optional[str] = None,
         re.IGNORECASE,
     ):
         return ("CATALYST", 1, "Production Commencement")
+
+    # Priority 1c2: Buyback / Post-Buyback Public Announcements — NEVER Acquisition (Third-Party)
+    if re.search(r"\b(?:buy[- ]?back|post[- ]?buy[- ]?back)\b", combined_text, re.IGNORECASE) and not re.search(
+        r"\b(?:open\s+offer|acquisition\s+of\s+shares\s+of)\b", combined_text, re.IGNORECASE
+    ):
+        return ("CATALYST", 0, "Buyback")
 
     # Priority 1d: Acquisition / M&A (third-party only = 1; intra-group/JV/disinvestment = 0)
     if _V4_OPEN_OFFER_TERMS_RE.search(combined_text) or any(

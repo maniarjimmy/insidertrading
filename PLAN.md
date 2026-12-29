@@ -354,7 +354,7 @@ flowchart TD
      3. **Control Uniqueness**: Zero reuse of the same symbol on the same scan date; symbol reuse capped at $\le 3\text{x}$ per symbol per calendar year.
      4. **Repeat-Flag Cooldown**: **10-trading-day** cooldown on the same symbol (initial flag retained; prevents overlapping `[T+1, T+10]` windows).
      5. **Corporate Action Exclusions**: Flags and controls within ex-date $\pm 2$ trading days of stock splits, bonus issues, or rights issues are strictly excluded.
-     6. **Clean-Pair Definition**: Both flag and matched control must have NO positive unscheduled-material corporate filing in $[T-3, T\text{ 17:15 IST}]$ evaluated under `classifier-v3`. Both must possess verified $T+1$ Open price and full $T+1..T+10$ OHLCV candle history.
+     6. **Clean-Pair Definition (Updated in `prereg-v10`)**: Both flag AND matched control must have NO material filing (`catalyst_state == "CATALYST"`) of ANY type or sign (scheduled, unscheduled, positive, negative, buyback) in $[T-3, T\text{ 17:15 IST}]$ evaluated under frozen `classifier-v4` (replacing the prior pos-unscheduled-only / stale `classifier-v3` wording). Both must possess verified $T+1$ Open price and full $T+1..T+10$ OHLCV candle history.
      7. **Standardized Window Labels**: Every table must report Pre-Move Window ($[T-3, T\text{ 17:15 IST}]$ baseline or $[T-10, T\text{ 17:15 IST}]$ sensitivity) and Forward Horizon ($[T+1, T+10]$ primary or $[T+1, T+3]$ secondary).
      8. **Stage 1 Decoupling & Protocol Separation (Item 8)**:
         - **Stage 1a**: Pure Price, Volume, and Corporate Action Matching. Generates raw flags, matches controls under Cap $C=3$, computes covariate balance (SMDs on Turnover, Volatility, $\log(\text{Close})$). Zero announcements accessed.
@@ -419,6 +419,39 @@ flowchart TD
        - `filings.py`: `a7b820f41d527b403f52e63879a991f3a1c56b1e0bde7fa533895bb671269090` *(draft `v4`, unfrozen)*
        - `output/audit/universe_2022_2024_union.json`: `d8df3921664d707fd7364f0399e5d56867b11afe8c3f2799d651665ca0f7ee5e`
        - Full 2021–2025 Stage 1a remains locked pending explicit user approval of `prereg-v9.1`.
+
+   * **`prereg-v10` Pre-Registration (Committed & Tagged BEFORE Full 2021–2025 Stage 1a Run; `classifier-v4` Still DRAFT/Unfrozen)**:
+     - **Universe (Item 1 — Equities Only, Applies to Flags AND Controls)**:
+       - Series `EQ` AND ordinary equity ISIN (`INE*`, security-type `'01'` at `[7:9]`). Excludes `INF*` funds/ETFs, `IN9*` DVRs/PP, `INE*25*` REITs, `INE*23*` InvITs, NCDs, and blanks (`415` unique excluded symbols across 2021–2025; `2021: 124`, `2022: 170`, `2023: 232`, `2024: 253`, `2025: 322`).
+       - `2021–2023` ISINs joined by exact date + symbol from cached legacy `cm_bhav.csv.zip` (`739/739` dates OK, `0` misses); `2024–2025` ISINs read natively from `UDDiP`.
+       - Turnover rank (`101–500`) and ADTV (`>= Rs 5 Cr`) are recomputed strictly among equities.
+     - **Ex-Date & Data-Jump Guard (Item 2)**:
+       - Split/bonus backwards adjustment runs continuously across 2021–2025 BEFORE signals (`461` applied events; `PREV_CLOSE` heuristic: `401` raw unadjusted fixed, `85` already adjusted left alone, `15` no candle).
+       - Any unexplained `|adjusted close-to-close return| > 35%` day (no `SPLIT`/`BONUS`/`RIGHTS` within `±5` trading days) excludes that symbol for the **next 60 trading sessions** (both flags and controls).
+     - **Volume & Turnover Baseline (Item 3 — Matches Live `main:scanner.py` lines 115–121)**:
+       - Live `main:scanner.py` strictly **excludes today** (`hist["Volume"].iloc[:-1].tail(20).mean()`).
+       - Pre-registered definition for Stage 1a: `SMA20(V)` and `ADTV20` use the **prior 20 trading sessions strictly excluding day `T`** (`exclude_today_baseline=True`).
+     - **Clean-Pair Definition (Item 4a)**:
+       - Both flag AND control must have NO material filing (`catalyst_state == "CATALYST"`) of ANY type or sign (scheduled, unscheduled, positive, negative, buyback) in `[T-3, T 17:15 IST]` under frozen `classifier-v4`.
+       - Measured retention (`output/audit/prereg_v10_prep_113a275.txt`, SHA-256 `a4f86818ce7b11887694a0f6df258d7cfc8dd3615fd4f3e9846516d99ae9b856`): `2022` `1,268/1,758 (72.1%)` vs pos-unsched `1,644/1,758 (93.5%)` (flag-only ANY: `81.7%`); `2024` `1,264/1,834 (68.9%)` vs pos-unsched `1,708/1,834 (93.1%)` (flag-only ANY: `78.4%`).
+     - **Success Rule (Item 4b — Standard Holm + Minimum Effects of Interest)**:
+       - Standard Holm-Bonferroni: smaller one-sided `p`-value tested at `alpha = 0.025`; if rejected, the other is tested at `alpha = 0.05`.
+       - **Primary A (Announcement Lift)**: lift `>= 1.15x` with lower 95% CI `> 1.0`.
+       - **Primary B (Forward Excess Return)**: mean winsorized excess return `>= +1.50%` (cost rationale: `0.70%–1.15%` round-trip) with lower CI `> 0`.
+       - All effect sizes, medians, and CIs reported regardless of significance.
+     - **Era-Stable Primary Outcome & Secondaries (Item 4c)**:
+       - **Primary (era-stable)**: `Acquisition (Third-Party)` + `Order Win` *(excluding the 3 new 2024–25 `desc`s: `awarding of order(s)/contract(s)`, `bagging orders/contract`, `bagging/receiving of orders/contracts`)* + `Production Commencement` + `Regulatory Approval`.
+       - **Secondary**: full `v4` composite; `Credit Rating (Upgrade)` *(measurement differs by year: 2022 text says `"Upgrade"`, other years do not)*; negative events; per-year lift; stable vs new-`desc` order wins.
+     - **Stage 1b Coverage Rule (Item 4d)**:
+       - Symmetric pair requirement: BOTH flag and control must have verified announcement coverage (`>= 1` filing in API history in the year; ISIN-based symbol-history mapping for renames; delisted handled explicitly). Dropped pairs reported by year.
+     - **Balance Diagnostics & Hard Gates (Item 4e)**:
+       - Hard gates: `|SMD| < 0.10` on `ADTV20`, `Vol60`, `log(Close)`, and Stage 1b prior-12m positive-unscheduled filing count.
+       - Diagnostic reported: current Nifty-500 membership (`in_nifty500`, as of today).
+     - **Real-Pair MDE (Item 4f)**: Re-run on the actual Stage 1a 2021–2025 output (repeated flags/symbol, 10-day cooldown) immediately upon Stage 1a completion.
+     - **Stage 1a & Draft `classifier-v4` Pre-Run Artifact Hashes**:
+       - `output/audit/prereg_v10_prep_113a275.txt`: `a4f86818ce7b11887694a0f6df258d7cfc8dd3615fd4f3e9846516d99ae9b856`
+       - `output/labeling_batch_v4_primary.csv`: `47cba7686dbce23760ad4a304dda6bd448f48df951528134d2d649fbf276d072` (`seed=20261229`, 60 blind rows, no classifier labels)
+       - Stage 1b, Stage 2, and `classifier-v4` freeze remain strictly LOCKED pending user scoring of the blind batches and explicit approval.
 
 ---
 

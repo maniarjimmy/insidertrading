@@ -348,6 +348,45 @@ def test_classify_catalyst_v4_guardrails_and_order_descs():
     assert classify_catalyst_v4("Trading Window", "Trading window closed.") == ("NONE", 0, "Routine Disclosure")
     assert classify_catalyst_v4("Updates", "Communication To Shareholders- Intimation On Tax Deduction On Dividend") == ("NONE", 0, "Routine Disclosure")
 
+
+def test_classify_catalyst_v4_buyback_and_esg_fixes():
+    """Verify buyback public announcements and ESG ratings are NOT misclassified as positive-unscheduled."""
+    # Buyback public announcements (ATUL / KPRMILL regressions)
+    assert classify_catalyst_v4(
+        "Post Buyback Public Announcement",
+        "Atul Limited has informed the Exchange about post Buyback Public Announcement",
+    ) == ("CATALYST", 0, "Buyback")
+    assert classify_catalyst_v4(
+        "Public Announcement - Buyback of Shares",
+        "K.P.R. Mill Limited has informed the Exchange about public Announcement - Buyback of Shares",
+    ) == ("CATALYST", 0, "Buyback")
+    # Buyback mentioning SAST must still NOT become Acquisition (Third-Party)
+    assert classify_catalyst_v4(
+        "Updates",
+        "Public Announcement for Buyback of Equity Shares (exempt under SEBI Takeover Regulations).",
+    ) == ("CATALYST", 0, "Buyback")
+    # Genuine open offer still stays positive-unscheduled
+    assert classify_catalyst_v4(
+        "Public Announcement-Open Offer",
+        "Detailed Public Statement for Open Offer under Regulation 3(1) and 4 of SEBI SAST Regulations.",
+    ) == ("CATALYST", 1, "Acquisition (Third-Party)")
+
+    # ESG ratings (360ONE / DALBHARAT regressions)
+    assert classify_catalyst_v4(
+        "Updates",
+        "360 ONE WAM LIMITED has informed that CRISIL ESG Ratings & Analytics Ltd., a company registered with SEBI, has upgraded ESG rating.",
+    ) == ("NONE", 0, "ESG Rating")
+    assert classify_catalyst_v4(
+        "Credit Rating- Revision",
+        "Dalmia Bharat Limited has informed the Exchange about Credit Rating- Revision. ICRA ESG Ratings Limited has upgraded ESG score.",
+    ) == ("NONE", 0, "ESG Rating")
+    # Genuine credit rating upgrade still stays positive-unscheduled
+    assert classify_catalyst_v4(
+        "Credit Rating",
+        "Aavas Financiers Limited has informed the Exchange about Upgrade of Credit Rating",
+    ) == ("CATALYST", 1, "Credit Rating (Upgrade)")
+
+
     # Ensure classifier-v3 remains untouched at its buggy behavior for backwards reproducibility
     st3, mat3, cat3 = classify_catalyst_v3(
         "Bagging/Receiving of orders/contracts",
