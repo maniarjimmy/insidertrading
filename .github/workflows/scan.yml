@@ -1,7 +1,6 @@
 name: Unexplained Movers Scanner — Daily Scan & Tracker
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: unexplained-movers-daily-scan
@@ -23,10 +22,12 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           token: ${{ secrets.SECRET_TOKEN || github.token }}
 
@@ -47,7 +48,7 @@ jobs:
           fi
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
 
@@ -76,58 +77,26 @@ jobs:
             sleep $((attempt * 20))
           done
 
-      - name: Find latest HTML report and email metadata
+      - name: Find latest HTML report
         id: find_report
         run: |
           REPORT=$(ls -t output/scan_*.html 2>/dev/null | head -1)
           echo "report_path=$REPORT" >> $GITHUB_OUTPUT
-          echo "report_name=$(basename $REPORT)" >> $GITHUB_OUTPUT
-          if [ -f output/email_subject.txt ]; then
-            echo "subject=$(cat output/email_subject.txt)" >> $GITHUB_OUTPUT
-          else
-            echo "subject=Unexplained Movers Scan Report — ${{ github.event.repository.name }} — $(date -u +%Y-%m-%d)" >> $GITHUB_OUTPUT
-          fi
-          {
-            echo 'summary<<EOF'
-            if [ -f output/email_summary.txt ]; then
-              cat output/email_summary.txt
-            else
-              echo "Today's 14:30 IST Unexplained Movers scan and outcome tracker have completed."
-            fi
-            echo 'EOF'
-          } >> $GITHUB_OUTPUT
           echo "Found report: $REPORT"
 
-      - name: Email scan report
+      - name: Email scan report (stdlib smtplib)
         if: steps.find_report.outputs.report_path != ''
         continue-on-error: true
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 465
-          secure: true
-          username: ${{ secrets.GMAIL_ADDRESS }}
-          password: ${{ secrets.GMAIL_APP_PASSWORD }}
-          subject: ${{ steps.find_report.outputs.subject }}
-          body: |
-            Hi,
-
-            ${{ steps.find_report.outputs.summary }}
-
-            Please find attached:
-            - HTML scan report (EXCHANGE_QUERY / NONE / UNCLEAR / CATALYST)
-            - Unexplained movers master CSV (cumulative)
-            - Catalyst-explained movers master CSV (cumulative)
-
-            Disclaimer: Statistical screen only. Not evidence of wrongdoing. Not investment advice.
-
-            — Unexplained Movers Bot
-          to: ${{ secrets.EMAIL_TO }}
-          from: ${{ secrets.GMAIL_ADDRESS }}
-          attachments: ${{ steps.find_report.outputs.report_path }},output/suspicious_master.csv,output/news_driven_master.csv
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          REPORT_PATH: ${{ steps.find_report.outputs.report_path }}
+          OUTPUT_DIR: output
+        run: python send_email.py
 
       - name: Upload reports as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: scan-report-${{ github.run_id }}
@@ -163,7 +132,3 @@ jobs:
             fi
           )
           git worktree remove --force /tmp/data-out
-
-      - name: Keep workflow active (prevent 60-day auto-disable)
-        uses: gautamkrishnar/keepalive-workflow@v2
-        if: always()
