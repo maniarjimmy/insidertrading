@@ -95,3 +95,25 @@ def test_full_stage1a_respects_lock_file():
     h = BacktestHarness(date(2021, 1, 1), date(2025, 12, 31))
     with pytest.raises(PermissionError):
         h.run_stage1a(dry_run=False)
+
+
+def test_split_adjustment_handles_trading_gap_and_unadjusted_prev_close():
+    # Mirrors SBC (2022) suspended across ex_date 2022-02-22 + sec_bhavdata raw PREV_CLOSE
+    dates = [date(2022, 1, 11), date(2022, 1, 12), date(2022, 3, 29)]
+    data = {
+        dates[0]: {"GAP": {"close": 200.0, "prev_close": 200.0, "vol": 100.0, "turnover": 20_000.0}},
+        dates[1]: {"GAP": {"close": 180.0, "prev_close": 200.0, "vol": 100.0, "turnover": 18_000.0}},
+        dates[2]: {"GAP": {"close": 9.2, "prev_close": 180.0, "vol": 2000.0, "turnover": 18_400.0}},
+    }
+    actions = [
+        {"symbol": "GAP", "ex_date": "2022-02-22", "action_type": "SPLIT", "ratio": 10.0},
+        {"symbol": "GAP", "ex_date": "2022-02-22", "action_type": "BONUS", "ratio": 2.0},
+    ]
+    adj, cnt = apply_split_bonus_adjustment(dates, data, actions)
+    assert cnt == 2
+    assert adj[dates[0]]["GAP"]["close"] == pytest.approx(10.0)
+    assert adj[dates[1]]["GAP"]["close"] == pytest.approx(9.0)  # t-01 MUST be adjusted!
+    assert adj[dates[1]]["GAP"]["vol"] == pytest.approx(2000.0)
+    assert adj[dates[2]]["GAP"]["close"] == pytest.approx(9.2)
+    assert adj[dates[2]]["GAP"]["prev_close"] == pytest.approx(9.0)  # raw PREV_CLOSE fixed!
+

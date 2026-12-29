@@ -320,25 +320,37 @@ def apply_split_bonus_adjustment(
         if not valid_evs:
             continue
 
-        # Walk backwards accumulating factor for candles strictly prior to each ex-date
+        # Walk backwards: adjust every candle strictly before an event's ex_date,
+        # AND adjust `prev_close` on the first candle on/after ex_date if raw PREV_CLOSE is unadjusted.
         cum_factor = 1.0
         ev_ptr = len(valid_evs) - 1
+        # Track the first trading candle on/after each event's ex_date
+        ex_first_candle_ratios: Dict[date, float] = {}
+        for ex_d, ratio in valid_evs:
+            first_d = next((sd for sd in sym_dates if sd >= ex_d), None)
+            if first_d is not None:
+                ex_first_candle_ratios[first_d] = ex_first_candle_ratios.get(first_d, 1.0) * ratio
+
         for d in reversed(sym_dates):
-            # Apply current cumulative factor (for events strictly AFTER d)
+            # Step cum_factor BEFORE adjusting d for any events whose ex_date is strictly AFTER d
+            while ev_ptr >= 0 and d < valid_evs[ev_ptr][0]:
+                cum_factor *= valid_evs[ev_ptr][1]
+                applied_count += 1
+                ev_ptr -= 1
+
+            rec = adj_data[d][sym]
             if cum_factor > 1.0:
-                rec = adj_data[d][sym]
                 rec["close"] = rec["close"] / cum_factor
                 rec["prev_close"] = rec["prev_close"] / cum_factor
                 rec["vol"] = rec["vol"] * cum_factor
-            # If d is the ex-date candle itself, its prev_close in raw NSE bhavcopy is
-            # sometimes UNADJUSTED -> compute return on prev_close ratio if cum_factor stepped here
-            while ev_ptr >= 0 and d <= valid_evs[ev_ptr][0]:
-                # Note: only trigger once when crossing ex_d backwards
-                if d <= valid_evs[ev_ptr][0]:
-                    # Wait: check if next older date is < ex_d; here d itself is on/after ex_d
-                    cum_factor *= valid_evs[ev_ptr][1]
-                    applied_count += 1
-                    ev_ptr -= 1
+
+            # If d is the first trading candle on/after an ex_date, check if exchange PREV_CLOSE
+            # is still raw/unadjusted (common in sec_bhavdata_full) and adjust it if so.
+            r_ev = ex_first_candle_ratios.get(d)
+            if r_ev is not None and r_ev > 1.0 and rec["close"] > 0 and rec["prev_close"] > 0:
+                raw_pr = rec["prev_close"] / rec["close"]
+                if abs(raw_pr / r_ev - 1.0) < abs(raw_pr - 1.0):
+                    rec["prev_close"] = rec["prev_close"] / r_ev
 
     return adj_data, applied_count
 
@@ -423,14 +435,21 @@ def run_stage1a_on_dataset(
 
         adtv_20 = {s: sum(h[-20:]) / 20.0 for s, h in turn_hist.items() if len(h) >= 20}
         sma_v20 = {s: sum(h[-20:]) / 20.0 for s, h in vol_hist.items() if len(h) >= 20}
-        vol_60: Dict[str, float] = {}
-        for s, h in ret_hist.items():
-            if len(h) >= 20:
-                win = h[-60:]
-                vol_60[s] = statistics.stdev(win) if len(win) >= 2 else 0.0
 
         ranked = sorted(adtv_20.keys(), key=lambda s: adtv_20[s], reverse=True)
         ranks = {s: i + 1 for i, s in enumerate(ranked)}
+
+        vol_60: Dict[str, float] = {}
+        for rk_i in range(max(0, rank_low - 1), min(len(ranked), rank_high)):
+            s = ranked[rk_i]
+            win = ret_hist[s][-60:]
+            nw = len(win)
+            if nw >= 2:
+                mw = sum(win) / nw
+                ss = sum((x - mw) * (x - mw) for x in win)
+                vol_60[s] = math.sqrt(ss / (nw - 1))
+            else:
+                vol_60[s] = 0.0
 
         day_flagged: Set[str] = set()
         day_flag_objs: List[Dict[str, Any]] = []

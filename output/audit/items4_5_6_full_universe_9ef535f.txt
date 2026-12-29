@@ -1,0 +1,72 @@
+============================================================================================================================
+ITEMS 4, 5 & 6: FULL-UNIVERSE P0, CLEAN PAIRS, MDE, COSTS/CIRCUIT-LOCK & PRIOR-12M MATCHING | COMMIT: 9ef535f
+============================================================================================================================
+Script Path:    scripts\audit_items4_5_6.py
+Script SHA-256: 669e0f6262ec66dd4d6c0a816ba39d49914d16169680d39b4fb34390f2584a4f
+Universe Union (2022 U 2024): 1099 syms | non-empty cached=1006 | empty/failed=93
+Fetch Log: ok=791, already_cached=215, empty=93, failed=0, elapsed=784.9s
+
+1. ITEM 4 — PER-YEAR P0 UNDER CLASSIFIER-V4 ON FULL 2022 U 2024 UNIVERSE (seed=42, 1,000/yr/stratum):
+----------------------------------------------------------------------------------------------------------------------------
+  Stratum: ALL non-empty (1006 syms)
+  Year   |     N | CleanPos | 10d P0 [95% Wilson CI]
+  2021   |  1000 |      983 |  3.56% [ 2.57%,  4.91%] (k=35)
+  2022   |  1000 |      981 |  4.08% [ 3.01%,  5.50%] (k=40)
+  2023   |  1000 |      984 |  3.66% [ 2.65%,  5.02%] (k=36)
+  2024   |  1000 |      968 |  6.10% [ 4.75%,  7.78%] (k=59)
+  2025   |  1000 |      957 |  6.58% [ 5.18%,  8.33%] (k=63)
+  TOTAL  |  5000 |     4873 |  4.78% [ 4.22%,  5.42%] (k=233)
+
+  Stratum: Current Nifty 500 (413 syms)
+  Year   |     N | CleanPos | 10d P0 [95% Wilson CI]
+  2021   |  1000 |      972 |  4.01% [ 2.95%,  5.44%] (k=39)
+  2022   |  1000 |      968 |  6.40% [ 5.03%,  8.13%] (k=62)
+  2023   |  1000 |      978 |  4.40% [ 3.28%,  5.87%] (k=43)
+  2024   |  1000 |      980 |  7.76% [ 6.24%,  9.60%] (k=76)
+  2025   |  1000 |      952 |  8.72% [ 7.09%, 10.68%] (k=83)
+  TOTAL  |  5000 |     4850 |  6.25% [ 5.60%,  6.96%] (k=303)
+
+  Stratum: Non-Nifty-500 (593 syms)
+  Year   |     N | CleanPos | 10d P0 [95% Wilson CI]
+  2021   |  1000 |      988 |  2.73% [ 1.88%,  3.95%] (k=27)
+  2022   |  1000 |      980 |  3.78% [ 2.75%,  5.16%] (k=37)
+  2023   |  1000 |      981 |  3.06% [ 2.15%,  4.33%] (k=30)
+  2024   |  1000 |      976 |  5.12% [ 3.91%,  6.69%] (k=50)
+  2025   |  1000 |      950 |  6.11% [ 4.75%,  7.81%] (k=58)
+  TOTAL  |  5000 |     4875 |  4.14% [ 3.62%,  4.74%] (k=202)
+
+2. ITEMS 4, 5 & 6 — MEASURED CLEAN PAIRS, CIRCUIT-LOCK UNFILLABLE CHECK & PRIOR-12M BUCKET MATCHING (2022 & 2024):
+----------------------------------------------------------------------------------------------------------------------------
+  Derivation of earlier 5,000 and 8,885 numbers:
+    - 8,885 = ((1,753 [2022 matched] + 1,801 [2024 matched]) / 2) * 5 years = 1,777 * 5 (PRE-cleanliness).
+    - 5,000 = conservative illustrative lower bound (~56% of 8,885) used to stress-test power.
+
+  [2022] Stage 1a matched=1760 -> CLEAN PAIRS (both flag & ctrl clean under v4) = 1639 (93.1%)
+    Prior-12m v4 pos-unsched SMD (NO bucket, n=1760):   -0.0030 (PASS)
+    Prior-12m v4 pos-unsched SMD (WITH bucket 0/1-2/3+, matched=1671/1889 [88.5%]): +0.0094 (ADTV=+0.0055, Vol=+0.0412)
+    Circuit-lock T+1 fill proxy (checked=1746): exact limit-up lock (O=H=L=C, gap>=+4.5%) = 1 (0.06% unfillable)
+
+  [2024] Stage 1a matched=1813 -> CLEAN PAIRS (both flag & ctrl clean under v4) = 1673 (92.3%)
+    Prior-12m v4 pos-unsched SMD (NO bucket, n=1813):   +0.0071 (PASS)
+    Prior-12m v4 pos-unsched SMD (WITH bucket 0/1-2/3+, matched=1725/1911 [90.3%]): -0.0074 (ADTV=+0.0121, Vol=+0.0392)
+    Circuit-lock T+1 fill proxy (checked=1805): exact limit-up lock (O=H=L=C, gap>=+4.5%) = 1 (0.06% unfillable)
+
+3. ITEM 4 — MDE RE-RUN USING MEASURED 5-YEAR CLEAN PAIRS (N=8,280, P0=4.78%):
+----------------------------------------------------------------------------------------------------------------------------
+  (2022 clean=1639, 2024 clean=1673, avg=1656.0/yr -> 8,280 clean pairs/5yr)
+  N=8280, alpha=0.025, SymSD=0.00: Pw@1.20x=79.1%, Pw@1.25x=92.6%, Pw@1.30x=98.1%, MDE(80%)=1.20x
+  N=8280, alpha=0.025, SymSD=0.60: Pw@1.20x=76.3%, Pw@1.25x=90.1%, Pw@1.30x=97.3%, MDE(80%)=1.21x
+
+4. ITEM 5 — EXCESS-RETURN MINIMUM EFFECT (+1.50%) COST JUSTIFICATION (MID/SMALL-CAP NSE ASSUMPTIONS):
+----------------------------------------------------------------------------------------------------------------------------
+  Delivery equity round-trip statutory + execution cost assumptions (NOT exchange-quoted guarantees):
+    - STT (0.10% buy + 0.10% sell):                   0.20%
+    - Stamp duty (0.015% buy) + exchange/SEBI/GST:    0.03%
+    - Discount brokerage (flat/capped):               0.02%
+    - Bid-ask half-spread x2 (mid/small-cap):         0.20% - 0.40%
+    - Market impact (entry T+1 open + exit T+10):     0.25% - 0.50%
+    - Total estimated round-trip cost:                0.70% - 1.15% (midpoint ~0.93%)
+  Justification: +1.50% gross excess return provides ~0.35% - 0.80% net edge above estimated friction.
+  Fill assumption: Entry at T+1 official NSE open after a +4..+15% day; exit at T+10 close. Unfillable
+                   limit-up locked opens (O=H=L=C, gap>=+4.5%) are flagged and excluded in fill-adjusted sensitivity.
+============================================================================================================================

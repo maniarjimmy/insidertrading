@@ -1,0 +1,171 @@
+============================================================================================================================
+ITEM 3: CLASSIFIER-V4 DEEP REVIEW (ACQUISITIONS, RATINGS, REG APPROVALS, ORDER STABILITY) | COMMIT: 9ef535f
+============================================================================================================================
+Script Path:    scripts\audit_v4_deep_review.py
+Script SHA-256: 0afb51f2c614b59fb7f05074202a972b679f74677e145f76e1049ff26fd22a08
+Seed:           42 | Corpus: 250 symbol files (2021-2025).
+
+1. ITEM 3b — NON-THIRD-PARTY ACQUISITION EXCLUSIONS (EXACT COUNTS):
+----------------------------------------------------------------------------------------------------------------------------
+  Routine Disclosure              : 2354
+  Acquisition (Intra-Group/JV)    : 264
+  Disinvestment                   : 63
+  Credit Rating (Other)           : 11
+  TOTAL EXCLUDED                  : 2692
+  Top (category, desc) pairs:
+     2354  Routine Disclosure             | Disclosure under SEBI Takeover Regu
+      168  Acquisition (Intra-Group/JV)   | Acquisition
+       55  Disinvestment                  | Diversification/Disinvestment
+       38  Acquisition (Intra-Group/JV)   | Updates
+       17  Acquisition (Intra-Group/JV)   | General Updates
+       14  Acquisition (Intra-Group/JV)   | Amalgamation/Merger
+        8  Acquisition (Intra-Group/JV)   | Press Release
+        8  Credit Rating (Other)          | Acquisition
+        6  Acquisition (Intra-Group/JV)   | General updates
+        4  Disinvestment                  | Acquisition
+        4  Acquisition (Intra-Group/JV)   | Agreements
+        3  Acquisition (Intra-Group/JV)   | Agreements/Contracts/Arrangements/ 
+
+  30 RANDOM 'Acquisition (Third-Party)' ROWS (total=1817, seed=42):
+----------------------------------------------------------------------------------------------------------------------------
+   1. PERSISTENT   2022-04-29 | Acquisition                      | Persistent Systems Limited has informed the Exchange about Acquisition
+   2. AUBANK       2023-10-30 | Press Release                    | AU Small Finance Bank Limited has informed the Exchange regarding a press release dated October
+   3. ABDL         2024-09-04 | Acquisition                      | Allied Blenders and Distillers Limited has informed the Exchange about Acquisition
+   4. SUMICHEM     2021-01-29 | Updates                          | Sumitomo Chemical India Limited has informed the Exchange regarding 'Revocation of the Closure 
+   5. DIXON        2024-04-08 | Updates                          | Dixon Technologies (India) Limited has informed the Exchange regarding 'Press Release-Dixon ent
+   6. COROMANDEL   2024-05-13 | Acquisition                      | Coromandel International Limited has informed the Exchange about Acquisition
+   7. COFORGE      2025-01-23 | Updates                          | Coforge Limited has informed the Exchange regarding 'Intimation for Acquisition'.
+   8. BHARATFORG   2025-07-02 | Press Release                    | Bharat Forge Limited has informed the Exchange regarding a press release dated July 02, 2025, t
+   9. STARHEALTH   2025-02-12 | General Updates                  | Star Health And Allied Insurance Company Limited has informed the Exchange about acquisition of
+  10. ATUL         2024-01-03 | Post Buyback Public Announcement | Atul Limited has informed the Exchange about post Buyback Public Announcement
+  11. PRESTIGE     2022-10-01 | Acquisition                      | Prestige Estates through its subsidiary increases its stake to 100% in a retail project in Chen
+  12. SUMICHEM     2023-12-15 | Acquisition                      | Sumitomo Chemical India Limited has informed the Exchange about Acquisition
+  13. KPRMILL      2022-02-09 | Public Announcement - Buyback of | K.P.R. Mill Limited has informed the Exchange about public Announcement - Buyback of Shares
+  14. ASTERDM      2022-11-04 | Acquisition                      | Aster DM Healthcare Limited has informed the Exchange about completion of acquisition of shares
+  15. MPHASIS      2023-10-13 | Acquisition                      | MphasiS Limited has informed the Exchange about Acquisition
+  16. INDIACEM     2024-07-29 | Open Offer                       | Axis Capital Limited has informed the Exchange regarding a Copy of Public Announcement in relat
+  17. ACC          2022-09-06 | Open Offer                       | ICICI Securities Ltd and Deutsche Equities India Private Ltd has submitted to  the Exchange a c
+  18. ACC          2022-09-07 | Open Offer                       | ICICI Securities Ltd and Deutsche Equities India Private Ltd  has submitted to  the Exchange a 
+  19. ASTRAL       2025-08-11 | General Updates                  | Astral Limited has informed the Exchange about intimation under Regulation 30 Acquisition
+  20. COFORGE      2025-12-26 | Acquisition                      | Coforge Limited has informed the Exchange about "Authorization for execution of Share Subscript
+  21. COHANCE      2024-12-21 | General Updates                  | Suven Pharmaceuticals Limited has informed the Exchange about Update on Acquisition
+  22. KIMS         2025-11-07 | Amalgamation/Merger              | Krishna Institute of Medical Sciences Limited has informed the Exchange about Amalgamation/Merg
+  23. NBCC         2021-04-29 | Updates                          | NBCC (India) Limited has informed the Exchange regarding 'General Updates-Submission of Revised
+  24. ACC          2024-01-08 | Acquisition                      | ACC Limited has informed the Exchange about Acquisition of Asian Concretes and Cement Private L
+  25. LTF          2023-03-24 | Scheme of Arrangement            | We refer to our earlier letter dated January 13, 2023 informing the stock exchanges aboutthe ap
+  26. CEMPRO       2024-11-04 | Public Announcement-Open Offer   | ICICI Securities Ltd has submitted to  the Exchange a copy of Detailed Public Statement (DPS) i
+  27. SAMMAANCAP   2022-05-11 | General updates                  | Indiabulls Housing Finance Limited has informed the Exchange about This is with reference to th
+  28. PHOENIXLTD   2025-07-24 | Acquisition                      | The Phoenix Mills Limited has informed the Exchange about Acquisition
+  29. RKFORGE      2024-07-24 | Amalgamation/Merger              | Ramkrishna Forgings Limited has informed the Exchange about Amalgamation/Merger
+  30. INDIACEM     2025-02-05 | Public Announcement-Open Offer   | Axis Capital Limited has Submitted to the Exchange a copy of post offer advertisement under Reg
+
+2. ITEM 3c — ALL CREDIT RATING (UPGRADE) ROWS ACROSS 2021-2025:
+----------------------------------------------------------------------------------------------------------------------------
+  Counts by year: {2021: 1, 2022: 47, 2023: 0, 2024: 3, 2025: 10} (total=61)
+  Other Credit Rating buckets by year:
+    2021: {'Credit Rating (Downgrade)': 0, 'Credit Rating (Reaffirmation)': 0, 'Credit Rating (Other)': 227}
+    2022: {'Credit Rating (Downgrade)': 1, 'Credit Rating (Reaffirmation)': 16, 'Credit Rating (Other)': 154}
+    2023: {'Credit Rating (Downgrade)': 1, 'Credit Rating (Reaffirmation)': 1, 'Credit Rating (Other)': 276}
+    2024: {'Credit Rating (Downgrade)': 0, 'Credit Rating (Reaffirmation)': 0, 'Credit Rating (Other)': 355}
+    2025: {'Credit Rating (Downgrade)': 0, 'Credit Rating (Reaffirmation)': 5, 'Credit Rating (Other)': 399}
+
+  ALL UPGRADE ROWS:
+   1. [2021] MOTILALOFS   2021-08-09 | Updates              | Motilal Oswal Financial Services Limited has informed the Exchange regarding 'ICRA Rating upgraded t
+   2. [2022] AAVAS        2022-05-25 | Credit Rating        | Aavas Financiers Limited has informed the Exchange about Upgrade of Credit Rating
+   3. [2022] AAVAS        2022-06-18 | Credit Rating        | Aavas Financiers Limited has informed the Exchange about Upgrade of Credit Rating
+   4. [2022] AAVAS        2022-09-07 | Credit Rating        | Aavas Financiers Limited has informed the Exchange about Upgrade of Credit Rating
+   5. [2022] ACE          2022-04-07 | Credit Rating        | Action Construction Equipment Limited has informed the Exchange about Upgrade of Credit Rating
+   6. [2022] ANGELONE     2022-06-24 | Credit Rating        | Angel One Limited has informed the Exchange about Upgrade of Credit Rating
+   7. [2022] ANGELONE     2022-07-16 | Credit Rating        | Angel One Limited has informed the Exchange about Affirmation of Credit RatingPursuant to Regulation
+   8. [2022] ASTRAL       2022-09-15 | Credit Rating        | Astral Limited has informed the Exchange about Upgrade/Revision of Credit Rating
+   9. [2022] AUBANK       2022-06-30 | Credit Rating        | AU Small Finance Bank Limited has informed the Exchange about Upgrade of Credit Rating CRISIL Rating
+  10. [2022] AUBANK       2022-07-22 | Credit Rating        | We wish to inform that India Ratings has upgraded rating of the Long-term debt Instruments (Tier II 
+  11. [2022] BANKINDIA    2022-04-21 | Credit Rating        | Bank Of India has informed the Exchange about Upgrade of Credit Rating
+  12. [2022] CGCL         2022-06-30 | Credit Rating        | Capri Global Capital Limited has informed the Exchange about Affirmation of Credit Rating by CARE Ra
+  13. [2022] COHANCE      2022-04-25 | Credit Rating        | Suven Pharmaceuticals Limited has informed the Exchange about Upgrade of Credit Rating
+  14. [2022] CREDITACC    2022-06-28 | Credit Rating        | CREDITACCESS GRAMEEN LIMITED has informed the Exchange about Upgrade of Credit Rating
+  15. [2022] ELECON       2022-05-17 | Credit Rating        | With reference to the Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regula
+  16. [2022] ESCORTS      2022-04-20 | Credit Rating        | Escorts Limited has informed the Exchange about Upgrade of Credit Rating
+  17. [2022] ESCORTS      2022-04-27 | Credit Rating        | Escorts Limited has informed the Exchange about Upgrade of Credit Rating
+  18. [2022] FORTIS       2022-02-25 | Credit Rating        | In compliance of Regulation 30 of the SEBI (Listing Obligations & Disclosure Requirements) Regulatio
+  19. [2022] HOMEFIRST    2022-06-29 | Credit Rating        | Home First Finance Company India Limited has informed the Exchange about Upgrade of Credit Rating
+  20. [2022] HOMEFIRST    2022-06-29 | Credit Rating        | Home First Finance Company India Limited has informed the Exchange about Upgrade of Credit Rating
+  21. [2022] IDBI         2022-07-26 | Credit Rating        | IDBI Bank Limited has informed the Exchange about Upgrade of Credit Rating
+  22. [2022] INTELLECT    2022-09-28 | Credit Rating        | Intellect Design Arena Limited has informed the Exchange about Upgrade of Credit Rating
+  23. [2022] IRB          2022-08-17 | Credit Rating        | IRB Infrastructure Developers Limited has informed the Exchange about Upgrade of Credit Rating
+  24. [2022] JPPOWER      2022-03-09 | Credit Rating        | Jaiprakash Power Ventures Limited has informed the Exchange in terms of Regulation 30(6) of SEBI (Li
+  25. [2022] KALYANKJIL   2022-10-28 | Credit Rating        | Kalyan Jewellers India Limited has informed the Exchange about Upgrade of Credit Rating
+  26. [2022] KEI          2022-06-10 | Credit Rating        | KEI Industries Limited has informed the Exchange about Upgrade of Credit Rating
+  27. [2022] KEI          2022-08-10 | Credit Rating        | KEI Industries Limited has informed the Exchange about Upgrade of Credit Rating
+  28. [2022] KEI          2022-08-23 | Credit Rating        | KEI Industries Limited has informed the Exchange about Upgrade of Credit Rating
+  29. [2022] KPITTECH     2022-03-04 | Credit Rating        | KPIT Technologies Limited has informed the Exchange about Upgrade of Credit Rating
+  30. [2022] MINDACORP    2022-12-07 | General updates      | Minda Corporation Limited has informed the Exchange about Information under Regulation 30 of SEBI (L
+  31. [2022] MOTILALOFS   2022-02-25 | General updates      | Motilal Oswal Financial Services Limited has informed the Exchange about CRISIL Rating upgraded to �
+  32. [2022] MOTILALOFS   2022-08-05 | General updates      | Motilal Oswal Financial Services Limited has informed the Exchange about ICRA Rating upgraded to ���
+  33. [2022] NAVA         2022-10-19 | Credit Rating        | NAVA LIMITED has informed the Exchange about Upgrade of Credit Rating
+  34. [2022] NCC          2022-12-13 | Credit Rating        | NCC Limited has informed the Exchange about Upgrade of Credit Rating
+  35. [2022] NYKAA        2022-05-13 | Credit Rating        | FSN E-Commerce Ventures Limited has informed the Exchange about the Upgrade of Credit Rating by CRIS
+  36. [2022] OLECTRA      2022-04-14 | Credit Rating        | Olectra Greentech Limited has informed the Exchange about Upgrade of Credit Rating
+  37. [2022] PHOENIXLTD   2022-09-16 | Credit Rating        | The Phoenix Mills Limited has informed the Exchange about Upgrade of Credit Rating
+  38. [2022] PVRINOX      2022-09-20 | Credit Rating        | In compliance with Regulation 30 of the SEBI (Listing Obligations & Disclosure Requirements) Regulat
+  39. [2022] RKFORGE      2022-07-04 | Credit Rating        | Ramkrishna Forgings Limited has informed the Exchange about Upgrade of Credit Rating
+  40. [2022] SAMMAANCAP   2022-05-17 | Credit Rating        | Indiabulls Housing Finance Limited has informed the Exchange about Upgrade of Credit Rating
+  41. [2022] SARDAEN      2022-07-20 | Credit Rating        | Sarda Energy & Minerals Limited has informed the Exchange about Upgrade of Credit Rating
+  42. [2022] SHYAMMETL    2022-07-08 | Credit Rating        | Shyam Metalics And Energy Limited has informed the Exchange about Upgrade of Credit Rating. In compl
+  43. [2022] SUPREMEIND   2022-03-28 | Credit Rating        | Supreme Industries Limited has informed the Exchange about Upgrade of Credit Rating
+  44. [2022] TITAGARH     2022-08-03 | Credit Rating        | Titagarh Wagons Limited has informed the Exchange about Upgrade of Credit Rating
+  45. [2022] TRIDENT      2022-03-08 | Credit Rating        | Trident Limited has informed the Exchange about Upgrade of Credit Rating.
+  46. [2022] TRITURBINE   2022-03-25 | Credit Rating        | Triveni Turbine Limited has informed the Exchange about Upgrade of Credit Rating
+  47. [2022] UCOBANK      2022-08-25 | Credit Rating        | UCO Bank has informed the Exchange about Upgrade of Credit Rating by CRISIL Rating Ltd.
+  48. [2022] UCOBANK      2022-12-15 | Credit Rating        | UCO Bank has informed the Exchange about Upgrade of Credit Rating
+  49. [2024] 360ONE       2024-07-24 | Updates              | 360 ONE WAM LIMITED has informed that CRISIL ESG Ratings & Analytics Ltd., a company registered with
+  50. [2024] SHYAMMETL    2024-11-07 | Press Release        | Shyam Metalics And Energy Limited has informed the Exchange regarding a press release dated November
+  51. [2024] STARHEALTH   2024-10-07 | Press Release        | Star Health And Allied Insurance Company Limited has informed the Exchange regarding a press release
+  52. [2025] ABDL         2025-07-21 | Credit Rating- New   | Allied Blenders and Distillers Limited has informed the Exchange about Credit Rating-Upgraded and Ad
+  53. [2025] ACMESOLAR    2025-09-24 | Press Release        | Acme Solar Holdings Limited has informed the Exchange regarding a press release dated September 24, 
+  54. [2025] APTUS        2025-06-28 | Credit Rating- Revis | Aptus Value Housing Finance India Limited has informed the Exchange about Credit Rating upgrade to C
+  55. [2025] APTUS        2025-08-13 | Credit Rating- Revis | Aptus Value Housing Finance India Limited has informed the Exchange that ICRA Limited has upgraded t
+  56. [2025] DALBHARAT    2025-07-18 | Credit Rating- Revis | Dalmia Bharat Limited has informed the Exchange about Credit Rating- Revision.  ICRA ESG Ratings Lim
+  57. [2025] HOMEFIRST    2025-06-10 | Credit Rating- Revis | Home First Finance Company India Limited has informed the Exchange about Credit Rating upgrade to CA
+  58. [2025] KEI          2025-06-06 | Credit Rating- Revis | KEI Industries Limited has informed the Exchange that India Ratings and Research Private Limited has
+  59. [2025] LLOYDSME     2025-01-06 | Credit Rating- Revis | Intimation of Upgrade in Ratings under Securities and Exchange Board of India (Listing     Obligatio
+  60. [2025] PNBHOUSING   2025-11-20 | Press Release        | PNB Housing Finance Limited has informed the Exchange regarding a press release dated November 20, 2
+  61. [2025] SHYAMMETL    2025-11-06 | Credit Rating- Revis | Shyam Metalics And Energy Limited has informed the Exchange about Credit Rating- Revision - Long Ter
+
+  20 RANDOM 'Regulatory Approval' ROWS (total=60, seed=42):
+  Sign rule: USFDA EIR/VAI, regulatory/product approvals, and patent grants -> POSITIVE unscheduled-material (is_material=1).
+----------------------------------------------------------------------------------------------------------------------------
+   1. AUROPHARMA   2023-10-23 | Press Release                | Aurobindo Pharma Limited has informed the Exchange regarding a press release dated October 23, 
+   2. AUROPHARMA   2022-08-24 | Press Release                | We enclose a copy of the Press Release that is being issued by the Company in connection with U
+   3. AUROPHARMA   2022-01-14 | Updates                      | Aurobindo Pharma Limited has informed the Exchange regarding 'Further to our intimation dated N
+   4. AUROPHARMA   2023-08-05 | Press Release                | Aurobindo Pharma Limited has informed the Exchange regarding a press release dated August 05, 2
+   5. NATCOPHARM   2023-11-02 | Updates                      | Natco Pharma Limited has informed the Exchange regarding 'successful completion of United State
+   6. ALKEM        2024-03-27 | Press Release                | Alkem Laboratories Limited has informed the Exchange regarding a press release dated March 27, 
+   7. NATCOPHARM   2025-09-18 | Press Release                | Natco Pharma Limited has informed the Exchange regarding a press release dated September 18, 20
+   8. SYNGENE      2025-06-13 | Updates                      | Syngene International Limited has informed the Exchange regarding 'Update on inspection by Unit
+   9. AUROPHARMA   2024-02-12 | Press Release                | Aurobindo Pharma Limited has informed the Exchange regarding a press release dated February 12,
+  10. ESCORTS      2022-02-05 | Updates                      | Escorts Limited has informed the Exchange regarding 'Intimation under Regulation 30 of the Secu
+  11. AUROPHARMA   2022-09-22 | General updates              | Pursuant to Regulation 30 of the SEBI (Listing Obligations & Disclosure Requirements) Regulatio
+  12. AUROPHARMA   2023-05-26 | Press Release                | Aurobindo Pharma Limited has informed the Exchange regarding a press release dated May 26, 2023
+  13. SYNGENE      2025-06-13 | Updates                      | Syngene International Limited has informed the Exchange regarding 'Receipt of Establishment Ins
+  14. AUROPHARMA   2024-03-01 | Press Release                | Aurobindo Pharma Limited has informed the Exchange regarding a press release dated March 01, 20
+  15. AUROPHARMA   2023-11-29 | Press Release                | Aurobindo Pharma Limited has informed the Exchange regarding a press release dated November 29,
+  16. NATCOPHARM   2023-02-04 | Press Release                | Natco Pharma Limited has informed the Exchange regarding a press release dated February 04, 202
+  17. AUROPHARMA   2024-09-11 | Updates                      | Aurobindo Pharma Limited has informed the Exchange regarding 'New injectable facility of Eugia 
+  18. AUROPHARMA   2024-09-18 | Updates                      | Aurobindo Pharma Limited has informed the Exchange regarding 'New injectable facility of Eugia 
+  19. AUROPHARMA   2023-01-04 | Press Release (Revised)      | Aurobindo Pharma Limited has informed the Exchange regarding a revised press release dated Janu
+  20. COHANCE      2022-07-30 | Press Release                | Suven Pharmaceuticals Limited has informed the Exchange about press release dated 30-Jul-2022 t
+
+3. ITEM 3d — PRIMARY OUTCOME PER YEAR WITH VS WITHOUT NEW 2024-25 ORDER-WIN DESCS:
+----------------------------------------------------------------------------------------------------------------------------
+  Excluded in stable-category arm: ['awarding of order(s)/contract(s)', 'bagging orders/contract', 'bagging/receiving of orders/contracts']
+  Year   |  All v4 PosU |  Stable (excl new order descs) | Diff
+  -----------------------------------------------------------------
+  2021   |          280 |                            280 | +0
+  2022   |          458 |                            431 | -27
+  2023   |          345 |                            345 | +0
+  2024   |          585 |                            532 | -53
+  2025   |          824 |                            572 | -252
+  -----------------------------------------------------------------
+  TOTAL  |         2492 |                           2160 | -332
+============================================================================================================================

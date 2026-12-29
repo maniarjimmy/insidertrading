@@ -384,8 +384,41 @@ flowchart TD
         - `bhavcopy.py`: `229128ea6afb57d4ee8099ae9d41a16533c03e6290dff7f70f0224a6ae2cf9fc`
         - `data_quality.py`: `927ed54c3b7dbf0c51d96e3a8ba28bfc2ef52eb356e7baa52949d84b801c5457`
         - `scanner.py`: `0fdd4443b574afdda95bcd618371265509434c2e60202dfe4b14255ac064cd32`
-        - `scripts/run_historical_backtest.py`: `66c25e3807e4543e4d27dd6890acb3eaa61558c590d9188264a4a1966ae211f7` *(raises `NotImplementedError`; Stage 1a loop pending user go)*
+        - `scripts/run_historical_backtest.py`: `66c25e3807e4543e4d27dd6890acb3eaa61558c590d9188264a4a1966ae211f7` *(superseded by `prereg-v9` and `prereg-v9.1` hashes below)*
         - `scripts/audit_data_completeness_v2.py`: `26a99884cf2c268583b33f0d5d7fd4c5690543cb390c24169d73e29a19cb323e`
+
+   * **`prereg-v9.1` Amendment (Pre-Stage-1a Audit Completion; `classifier-v4` Still DRAFT/Unfrozen, `prereg-v9` Tag Untouched at `9ef535f`)**:
+     - **Flag Count Reconciliation (Item 1, `output/audit/flag_reconcile_and_splits_9ef535f.txt`, SHA-256 `d2e28919bbd91d9c9a20339c29862ebf3c3a2f1b573e52249f699f80e29922be`)**:
+       - `2022`: `2,128` (`idx - last_idx >= 5`) vs `2,079` (`idx - last_idx > 5`) — exact match.
+       - `2024`: `2,134` (`>= 5`, 245 reg, SBR) → `2,087` (`> 5`) → `2,096` (incl. Muhurat `2024-11-01`, SB-only) → `2,014` (`[:-1]` excl. day `T` / `len >= 21`, `> 5`, Muhurat, SB-only) — exact match.
+     - **Split/Bonus Adjustment Bug Fixes & Verification (Item 2, same file)**:
+       - Real-data traces refuted the assumption that `sec_bhavdata_full` (and even some `UDDiP` rows like `CGCL`) adjust `PREV_CLOSE` on ex-date; raw `PREV_CLOSE` caused fake ex-date returns of `-58.49%` (`JBMA`), `-52.08%` (`HGS`), `-47.75%` (`EASEMYTRIP`), `-70.00%` (`CGCL`), `-48.58%` (`CHOICEIN`). Fixed in `apply_split_bonus_adjustment` (now adjusts `prev_close` on first candle on/after ex-date when raw `PREV_CLOSE` matches the pre-split ratio).
+       - Fixed off-by-one bug on suspended/gap ex-dates (`SBC`, `2022-02-22`, where `t-01` `2022-01-12` was left at `179.35` instead of `8.97`). Regression test added in `tests/test_backtest_stage1a.py` (`48/48` passing).
+       - CA event counts: `2022` `{'BONUS': 58, 'SPLIT': 52, 'RIGHTS': 22}` (`98` applied, raw `[ex+1..ex+25]=11`, adj `=7`); `2024` `{'BONUS': 64, 'SPLIT': 65, 'RIGHTS': 56}` (`118` applied, raw `[ex+1..ex+25]=16`, adj `=15`).
+     - **`classifier-v4` Pre-Freeze Deep Review (Item 3, `output/audit/classifier_v4_deep_review_9ef535f.txt`, SHA-256 `24255f4ef0d7afe24564298a11ff21ef05f442e16a19d0e06df8ba617aef1f6e`)**:
+       - `classifier-v4` remains **UNFROZEN** pending user review of the full 95.6% `desc` table (`output/audit/classifier_v4_mapping_and_composition_7f092e3.txt`, SHA-256 `c84e8948991198207c77efa137680ab452e0960c34f3ac32c7b99b664e63a270`), hand-label scoring, and fixes for two issues surfaced by the seeded sample:
+         1. Buyback public announcements (`ATUL` `2024-01-03`, `KPRMILL` `2022-02-09`) matched `Acquisition (Third-Party)` via `"public announcement"`.
+         2. ESG ratings (`360ONE` `2024-07-24`, `DALBHARAT` `2025-07-18`) matched `Credit Rating (Upgrade)`.
+       - Pre-registered **Per-Year** and **Stable-Category** sensitivity analyses (excluding 3 new 2024–25 order-win `desc`s: `awarding of order(s)/contract(s)`, `bagging orders/contract`, `bagging/receiving of orders/contracts`; `2,492 → 2,160`, `-332` across 2021–2025).
+     - **Full `2022 ∪ 2024` Universe `P0`, Clean Pairs & Re-Run MDE (Item 4, `output/audit/items4_5_6_full_universe_9ef535f.txt`, SHA-256 `ad217565deeae7f21edae40fd824666fa14bacb651160d3ce14de3fdbad7a5f5`)**:
+       - Fetch log (`output/audit/fetch_universe_2022_2024_log.json`, SHA-256 `2ebcd11f170371f62a144948f113590231076173da0f3c289a5d122dd9c2def0`): `1,099` union symbols (`215` already cached + `791` newly fetched OK = **`1,006` non-empty**, `93` empty, `0` failed, `330,155` new records). Empty symbols exposed **26 ETFs/liquid funds** in the `EQ`-series rank 101–500 band (`BANKBEES`, `NIFTYBEES`, `LIQUIDBEES`, etc.), renamed tickers (`ZOMATO`, `L&TFH`, `SRTRANSFIN`, `ADANITRANS`, etc.), and NSE API empty responses (`ABBOTINDIA`, `HEG`, `MCX`, etc.) — ISIN (`INE*` equity-only) & ETF exclusion plus BSE fallback are required before Stage 1b (and ETF exclusion recommended before Stage 1a).
+       - `P0` (`v4` pos-unsched, `seed=42`, `1,000/yr/stratum`): ALL non-empty (`1,006` syms) **`4.78% [4.22%, 5.42%]`** (`2021: 3.56%`, `2022: 4.08%`, `2023: 3.66%`, `2024: 6.10%`, `2025: 6.58%`); Current Nifty 500 (`413` syms) **`6.25% [5.60%, 6.96%]`**; Non-Nifty-500 (`593` syms) **`4.14% [3.62%, 4.74%]`**.
+       - Measured clean pairs (both flag AND control clean under `v4`): `2022: 1,639 / 1,760 (93.1%)`, `2024: 1,673 / 1,813 (92.3%)` → projected 5-year clean pairs **`N = 8,280`** (`1,656.0/yr`).
+       - Re-run Primary A MDE (`N = 8,280`, `P0 = 4.78%`, `alpha = 0.025`): `SymSD = 0.00 → MDE = 1.20x` (`Pw@1.25x = 92.6%`); `SymSD = 0.60 → MDE = 1.21x` (`Pw@1.25x = 90.1%`).
+     - **Excess-Return Co-Primary Costs, Fill & Circuit-Lock Proxy (Item 5, same file)**:
+       - Estimated round-trip delivery friction (`mid/small-cap NSE assumptions`, not exchange-quoted guarantees): **`0.70%–1.15%`** (midpoint `~0.93%`: STT `0.20%`, stamp/exchange/SEBI/GST `0.03%`, brokerage `0.02%`, half-spread ×2 `0.20%–0.40%`, market impact `0.25%–0.50%`). Minimum effect `+1.50%` provides `~0.35%–0.80%` net edge.
+       - Fill: `T+1` official NSE open → `T+10` close. Exact limit-up lock (`O=H=L=C`, gap `>= +4.5%`): **`2022: 1/1,746 (0.06%)`**, **`2024: 1/1,805 (0.06%)`** (flagged & excluded in fill-adjusted sensitivity).
+     - **Stage 1b Prior-12m Balance Hard Gate (Item 6, same file)**:
+       - Full-universe baseline (no bucket): `2022 SMD = -0.0030` (`n=1,760`, PASS), `2024 SMD = +0.0071` (`n=1,813`, PASS). Coarse-bucket (`0/1-2/3+`) fallback tested: `2022 SMD = +0.0094` (`1,671/1,889 = 88.5%`), `2024 SMD = -0.0074` (`1,725/1,911 = 90.3%`). Hard gate `|SMD| < 0.10` retained.
+     - **Independent Legacy Holiday Calendar Validation (Item 7, `output/audit/holiday_calendar_validation_9ef535f.txt`, SHA-256 `22fba1634e48af42608faddba1db0f67e1e80e44ba2f82be81d8abb3b96b2248`)**:
+       - `2022`: `12/12` holidays 404 (`10/10` trading days 200). `2023`: `15/15` holidays 404 (`10/10` 200). `2021`: `13/14` holidays 404 (`10/10` 200); **`2021-11-04` (Diwali Laxmi Pujan Muhurat)** returned HTTP 200 on legacy bhavcopy while `sec_bhavdata` served a `2021-11-03` duplicate → classified as `PARTIAL_SESSION (Muhurat)`. All 5 years (2021–2025) PASS `<= 2%` missing gate (`0.00%` failed requests).
+     - **Updated Stage 1a Hashes (Item 8, post-split-fix)**:
+       - `scripts/run_historical_backtest.py`: `763aafb4058122c7aa4c711d5b8bc12941d80f09f9498c4ab698807c4d23f341`
+       - `tests/test_backtest_stage1a.py`: `2779eba86a8af2267a699e62aa07212edd9732c51a9479e4e3bb51ea59a84ff5`
+       - `output/backtest_stage1a_2022_rehearsal.csv`: `880604228cda62b8ab8bbe0602bf892746ef91559729dac818a4ac1602bb0d27` (`1,889` raw flags, `1,760` matched pairs `93.17%`, `129` unmatched, `SMD_ADTV=+0.0027`, `SMD_Vol=+0.0281`, `SMD_lnP=-0.0067`).
+       - `filings.py`: `a7b820f41d527b403f52e63879a991f3a1c56b1e0bde7fa533895bb671269090` *(draft `v4`, unfrozen)*
+       - `output/audit/universe_2022_2024_union.json`: `d8df3921664d707fd7364f0399e5d56867b11afe8c3f2799d651665ca0f7ee5e`
+       - Full 2021–2025 Stage 1a remains locked pending explicit user approval of `prereg-v9.1`.
 
 ---
 

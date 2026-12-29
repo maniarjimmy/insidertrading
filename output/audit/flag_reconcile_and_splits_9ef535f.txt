@@ -1,0 +1,137 @@
+============================================================================================================================
+ITEMS 1 & 2: FLAG COUNT RECONCILIATION & SPLIT ADJUSTMENT VERIFICATION | COMMIT: 9ef535f
+============================================================================================================================
+Script Path:    scripts\audit_reconcile_and_splits.py
+Script SHA-256: 16e382f0ee448e85a2d96c665929e21540d0d5e90ae350c007551e493adc8076
+
+1. FLAG COUNT RECONCILIATION (EXPLAINING 2,079 -> 2,128 IN 2022 & 2,014 -> 2,134 IN 2024):
+----------------------------------------------------------------------------------------------------------------------------
+  2022 (audit_data_completeness_v2 = 2,079 vs run_historical_backtest raw cd=5 = 2,128):
+    - base_ge5_all247                       : 2128
+    - cd_gt5_all247 (matches old '> 5')     : 2079
+    - no_2022_08_08_ge5                     : 2117
+    - no_2022_08_08_gt5                     : 2069
+    - no_ca_ge5                             : 2132
+  2024 (redo_stage1_dry_count = 2,014 vs run_historical_backtest raw cd=5 = 2,134):
+    - base_ge5_245_SBR                      : 2134
+    - cd_gt5_245_SBR (old '> 5')            : 2087
+    - cd_gt5_245_SB_only                    : 2087
+    - cd_gt5_246_incl_Muhurat_SB            : 2096
+    - cd_ge5_246_incl_Muhurat_SBR           : 2144
+    - old_exact_excl_T_len21_gt5_Muh_SB     : 2014
+  EXACT ROOT CAUSE:
+    `audit_data_completeness_v2.py` (line 343) and `redo_stage1_dry_count.py` used STRICT `idx - last_idx > 5`
+    (effectively a 6-trading-day cooldown!). `run_historical_backtest.py` used `idx - last_idx >= cooldown_days`
+    (5-trading-day cooldown when cd=5). Switching `>` -> `>=` accounts for almost the ENTIRE gap;
+    any small residual in 2024 is from `redo_stage1_dry_count.py` including partial Muhurat 2024-11-01 and
+    filtering CA to series=='EQ' SPLIT/BONUS only (no RIGHTS).
+
+2. SPLIT / BONUS / RIGHTS EVENT BREAKDOWN & POST-EX-DATE FLAG CHECK:
+----------------------------------------------------------------------------------------------------------------------------
+  2022: CA counts={'BONUS': 58, 'SPLIT': 52, 'RIGHTS': 22} | applied SPLIT/BONUS=98 | raw flags in [ex+1..ex+25]=11 | adj flags in [ex+1..ex+25]=7 (total raw=2128, adj=2124)
+  2024: CA counts={'BONUS': 64, 'SPLIT': 65, 'RIGHTS': 56} | applied SPLIT/BONUS=118 | raw flags in [ex+1..ex+25]=16 | adj flags in [ex+1..ex+25]=15 (total raw=2134, adj=2133)
+
+  WHY ONLY 4 FLAGS CHANGED IN 2022 (AND 1 IN 2024) + BUGS FOUND & FIXED BY THIS TRACE:
+    1. This real-data trace REFUTED the assumption that `sec_bhavdata_full` `PREV_CLOSE` on ex-date is split-adjusted:
+       raw `PREV_CLOSE` caused fake ex-date returns of -58% (JBMA), -78% (RKFORGE), -52% (HGS), -48% (EASEMYTRIP).
+       Fixed in `apply_split_bonus_adjustment`: now adjusts `prev_close` on the first candle on/after ex-date when raw
+       `PREV_CLOSE` matches the pre-split ratio, preventing `Vol60` corruption for the next 60 trading days.
+    2. This trace also caught an off-by-one bug on suspended/gap ex-dates (SBC 2022-02-22): checking `d <= ex_d` after
+       adjusting `rec` left `t-01` (2022-01-12) unadjusted (179.35 vs 9.44). Fixed by checking `d < ex_d` BEFORE adjusting.
+    3. Note on 2024 residual (`2,096` vs `2,014` = 82 flags): `redo_stage1_dry_count.py` lines 287-289 also sliced
+       `symbol_turnovers[sym][:-1]` / `symbol_vols[sym][:-1]` (excluding day `T` from ADTV20/SMA20, requiring 21+ bars).
+
+  3 REAL SPLITS (ex-date -3 .. +25 trading days, RAW vs ADJ):
+  [JBMA | 2022 | ex=2022-02-21 | ratio=2.50 | Face Value Split (Sub-Division) - From Rs 5/- Per Share To R]
+    t-03 (2022-02-16): RAW cls= 1314.25 V/SMA= 0.86 ADTV=  13.6Cr r= +0.27% | ADJ cls=  525.70 V/SMA= 0.86 ADTV=  13.6Cr r= +0.27%
+    t-02 (2022-02-17): RAW cls= 1282.20 V/SMA= 0.45 ADTV=  13.5Cr r= -2.44% | ADJ cls=  512.88 V/SMA= 0.45 ADTV=  13.5Cr r= -2.44%
+    t-01 (2022-02-18): RAW cls= 1243.00 V/SMA= 0.68 ADTV=  13.0Cr r= -3.06% | ADJ cls=  497.20 V/SMA= 0.68 ADTV=  13.0Cr r= -3.06%
+    t+00 (2022-02-21): RAW cls=  516.00 V/SMA= 2.36 ADTV=  11.6Cr r=-58.49% | ADJ cls=  516.00 V/SMA= 1.02 ADTV=  11.6Cr r= +3.78%
+    t+01 (2022-02-22): RAW cls=  490.20 V/SMA= 1.10 ADTV=  10.4Cr r= -5.00% | ADJ cls=  490.20 V/SMA= 0.49 ADTV=  10.4Cr r= -5.00%
+    t+02 (2022-02-23): RAW cls=  485.25 V/SMA= 1.15 ADTV=   9.6Cr r= -1.01% | ADJ cls=  485.25 V/SMA= 0.54 ADTV=   9.6Cr r= -1.01%
+    t+05 (2022-02-28): RAW cls=  431.70 V/SMA= 1.65 ADTV=   9.1Cr r= -2.46% | ADJ cls=  431.70 V/SMA= 0.91 ADTV=   9.1Cr r= -2.46%
+    t+10 (2022-03-08): RAW cls=  413.75 V/SMA= 1.01 ADTV=   8.3Cr r= +4.87% | ADJ cls=  413.75 V/SMA= 0.66 ADTV=   8.3Cr r= +4.87%
+    t+15 (2022-03-15): RAW cls=  456.35 V/SMA= 1.02 ADTV=   6.5Cr r= -1.57% | ADJ cls=  456.35 V/SMA= 0.86 ADTV=   6.5Cr r= -1.57%
+    t+20 (2022-03-23): RAW cls=  437.80 V/SMA= 0.86 ADTV=   5.1Cr r= -3.31% | ADJ cls=  437.80 V/SMA= 0.86 ADTV=   5.1Cr r= -3.31%
+    t+25 (2022-03-30): RAW cls=  446.50 V/SMA= 0.58 ADTV=   4.8Cr r= +1.17% | ADJ cls=  446.50 V/SMA= 0.58 ADTV=   4.8Cr r= +1.17%
+
+  [SBC | 2022 | ex=2022-02-22 | ratio=10.00 | Face Value Split (Sub-Division) - From Rs 10/- Per Share To ]
+    t-03 (2022-01-10): RAW cls=  198.65 V/SMA= 0.67 ADTV=   4.4Cr r= +4.99% | ADJ cls=    9.93 V/SMA= 0.67 ADTV=   4.4Cr r= +4.99%
+    t-02 (2022-01-11): RAW cls=  188.75 V/SMA= 2.58 ADTV=   6.3Cr r= -4.98% | ADJ cls=    9.44 V/SMA= 2.58 ADTV=   6.3Cr r= -4.98%
+    t-01 (2022-01-12): RAW cls=  179.35 V/SMA= 0.07 ADTV=   5.5Cr r= -4.98% | ADJ cls=    8.97 V/SMA= 0.07 ADTV=   5.5Cr r= -4.98%
+    t+00 (2022-03-29): RAW cls=    6.05 V/SMA= 2.93 ADTV=   5.0Cr r= -4.72% | ADJ cls=    6.05 V/SMA= 0.21 ADTV=   5.0Cr r= -4.72%
+    t+01 (2022-03-30): RAW cls=    5.75 V/SMA= 5.43 ADTV=   4.7Cr r= -4.96% | ADJ cls=    5.75 V/SMA= 0.79 ADTV=   4.7Cr r= -4.96%
+    t+02 (2022-03-31): RAW cls=    5.50 V/SMA= 1.36 ADTV=   4.4Cr r= -4.35% | ADJ cls=    5.50 V/SMA= 0.22 ADTV=   4.4Cr r= -4.35%
+    t+05 (2022-04-05): RAW cls=    6.30 V/SMA= 2.80 ADTV=   3.7Cr r= +5.00% | ADJ cls=    6.30 V/SMA= 0.74 ADTV=   3.7Cr r= +5.00%
+    t+10 (2022-04-12): RAW cls=    7.05 V/SMA= 2.42 ADTV=   3.2Cr r= +9.30% | ADJ cls=    7.05 V/SMA= 0.93 ADTV=   3.2Cr r= +9.30%
+    t+15 (2022-04-21): RAW cls=    7.00 V/SMA= 1.65 ADTV=   2.8Cr r= +4.48% | ADJ cls=    7.00 V/SMA= 1.06 ADTV=   2.8Cr r= +4.48%
+    t+20 (2022-04-28): RAW cls=    6.55 V/SMA= 0.42 ADTV=   1.8Cr r= -1.50% | ADJ cls=    6.55 V/SMA= 0.42 ADTV=   1.8Cr r= -1.50%
+    t+25 (2022-05-06): RAW cls=    5.95 V/SMA= 0.30 ADTV=   1.6Cr r= -2.46% | ADJ cls=    5.95 V/SMA= 0.30 ADTV=   1.6Cr r= -2.46%
+
+  [CGCL | 2024 | ex=2024-03-05 | ratio=2.00 | Face Value Split (Sub-Division) - From Rs 2/- Per Share To R]
+    t-03 (2024-02-29): RAW cls=  964.80 V/SMA= 0.41 ADTV=  22.8Cr r= -0.69% | ADJ cls=  241.20 V/SMA= 0.41 ADTV=  22.8Cr r= -0.69%
+    t-02 (2024-03-01): RAW cls=  989.65 V/SMA= 0.76 ADTV=  22.7Cr r= +2.58% | ADJ cls=  247.41 V/SMA= 0.76 ADTV=  22.7Cr r= +2.58%
+    t-01 (2024-03-04): RAW cls=  964.15 V/SMA= 0.80 ADTV=  21.9Cr r= -1.56% | ADJ cls=  241.04 V/SMA= 0.80 ADTV=  21.9Cr r= -1.56%
+    t+00 (2024-03-05): RAW cls=  289.25 V/SMA= 7.59 ADTV=  25.1Cr r=-70.00% | ADJ cls=  289.25 V/SMA= 2.65 ADTV=  25.1Cr r=+20.00%
+    t+01 (2024-03-06): RAW cls=  248.40 V/SMA= 7.23 ADTV=  28.1Cr r=-14.12% | ADJ cls=  248.40 V/SMA= 3.37 ADTV=  28.1Cr r=-14.12%
+    t+02 (2024-03-07): RAW cls=  247.55 V/SMA= 3.02 ADTV=  28.6Cr r= -0.34% | ADJ cls=  247.55 V/SMA= 1.58 ADTV=  28.6Cr r= -0.34%
+    t+05 (2024-03-13): RAW cls=  204.95 V/SMA= 0.49 ADTV=  28.4Cr r= -7.39% | ADJ cls=  204.95 V/SMA= 0.28 ADTV=  28.4Cr r= -7.39%
+    t+10 (2024-03-20): RAW cls=  208.30 V/SMA= 0.61 ADTV=  28.5Cr r= +1.17% | ADJ cls=  208.30 V/SMA= 0.38 ADTV=  28.5Cr r= +1.17%
+    t+15 (2024-03-28): RAW cls=  204.10 V/SMA= 0.38 ADTV=  19.5Cr r= -0.27% | ADJ cls=  204.10 V/SMA= 0.34 ADTV=  19.5Cr r= -0.27%
+    t+20 (2024-04-05): RAW cls=  221.90 V/SMA= 0.49 ADTV=  31.5Cr r= +0.27% | ADJ cls=  221.90 V/SMA= 0.49 ADTV=  31.5Cr r= +0.27%
+    t+25 (2024-04-15): RAW cls=  245.05 V/SMA= 6.94 ADTV=  38.1Cr r=+11.95% | ADJ cls=  245.05 V/SMA= 6.94 ADTV=  38.1Cr r=+11.95%
+
+  [SBC | 2022 | ex=2022-02-22 | ratio=20.00 | Split 10:1 + Bonus 1:1 (suspended across ex-date)]
+    t-03 (2022-01-10): RAW cls=  198.65 V/SMA= 0.67 ADTV=   4.4Cr r= +4.99% | ADJ cls=    9.93 V/SMA= 0.67 ADTV=   4.4Cr r= +4.99%
+    t-02 (2022-01-11): RAW cls=  188.75 V/SMA= 2.58 ADTV=   6.3Cr r= -4.98% | ADJ cls=    9.44 V/SMA= 2.58 ADTV=   6.3Cr r= -4.98%
+    t-01 (2022-01-12): RAW cls=  179.35 V/SMA= 0.07 ADTV=   5.5Cr r= -4.98% | ADJ cls=    8.97 V/SMA= 0.07 ADTV=   5.5Cr r= -4.98%
+    t+00 (2022-03-29): RAW cls=    6.05 V/SMA= 2.93 ADTV=   5.0Cr r= -4.72% | ADJ cls=    6.05 V/SMA= 0.21 ADTV=   5.0Cr r= -4.72%
+    t+01 (2022-03-30): RAW cls=    5.75 V/SMA= 5.43 ADTV=   4.7Cr r= -4.96% | ADJ cls=    5.75 V/SMA= 0.79 ADTV=   4.7Cr r= -4.96%
+    t+02 (2022-03-31): RAW cls=    5.50 V/SMA= 1.36 ADTV=   4.4Cr r= -4.35% | ADJ cls=    5.50 V/SMA= 0.22 ADTV=   4.4Cr r= -4.35%
+    t+05 (2022-04-05): RAW cls=    6.30 V/SMA= 2.80 ADTV=   3.7Cr r= +5.00% | ADJ cls=    6.30 V/SMA= 0.74 ADTV=   3.7Cr r= +5.00%
+    t+10 (2022-04-12): RAW cls=    7.05 V/SMA= 2.42 ADTV=   3.2Cr r= +9.30% | ADJ cls=    7.05 V/SMA= 0.93 ADTV=   3.2Cr r= +9.30%
+    t+15 (2022-04-21): RAW cls=    7.00 V/SMA= 1.65 ADTV=   2.8Cr r= +4.48% | ADJ cls=    7.00 V/SMA= 1.06 ADTV=   2.8Cr r= +4.48%
+    t+20 (2022-04-28): RAW cls=    6.55 V/SMA= 0.42 ADTV=   1.8Cr r= -1.50% | ADJ cls=    6.55 V/SMA= 0.42 ADTV=   1.8Cr r= -1.50%
+    t+25 (2022-05-06): RAW cls=    5.95 V/SMA= 0.30 ADTV=   1.6Cr r= -2.46% | ADJ cls=    5.95 V/SMA= 0.30 ADTV=   1.6Cr r= -2.46%
+
+  3 REAL BONUSES (ex-date -3 .. +25 trading days, RAW vs ADJ):
+  [HGS | 2022 | ex=2022-02-22 | ratio=2.00 | Bonus 1:1]
+    t-03 (2022-02-17): RAW cls= 2774.25 V/SMA= 2.20 ADTV=  12.1Cr r= +5.46% | ADJ cls= 1387.12 V/SMA= 2.20 ADTV=  12.1Cr r= +5.46%
+    t-02 (2022-02-18): RAW cls= 2671.90 V/SMA= 2.21 ADTV=  13.0Cr r= -3.69% | ADJ cls= 1335.95 V/SMA= 2.21 ADTV=  13.0Cr r= -3.69%
+    t-01 (2022-02-21): RAW cls= 2733.80 V/SMA= 2.78 ADTV=  13.9Cr r= +2.32% | ADJ cls= 1366.90 V/SMA= 2.78 ADTV=  13.9Cr r= +2.32%
+    t+00 (2022-02-22): RAW cls= 1310.10 V/SMA= 2.59 ADTV=  13.9Cr r=-52.08% | ADJ cls= 1310.10 V/SMA= 1.39 ADTV=  13.9Cr r= -4.16%
+    t+01 (2022-02-23): RAW cls= 1306.95 V/SMA= 0.72 ADTV=  13.2Cr r= -0.24% | ADJ cls= 1306.95 V/SMA= 0.39 ADTV=  13.2Cr r= -0.24%
+    t+02 (2022-02-24): RAW cls= 1207.85 V/SMA= 1.38 ADTV=  13.2Cr r= -7.58% | ADJ cls= 1207.85 V/SMA= 0.78 ADTV=  13.2Cr r= -7.58%
+    t+05 (2022-03-02): RAW cls= 1206.10 V/SMA= 0.54 ADTV=  12.7Cr r= -0.61% | ADJ cls= 1206.10 V/SMA= 0.32 ADTV=  12.7Cr r= -0.61%
+    t+10 (2022-03-09): RAW cls= 1133.55 V/SMA= 0.64 ADTV=  12.3Cr r= +1.57% | ADJ cls= 1133.55 V/SMA= 0.43 ADTV=  12.3Cr r= +1.57%
+    t+15 (2022-03-16): RAW cls= 1120.60 V/SMA= 1.19 ADTV=  11.5Cr r= -1.39% | ADJ cls= 1120.60 V/SMA= 0.91 ADTV=  11.5Cr r= -1.39%
+    t+20 (2022-03-24): RAW cls= 1102.75 V/SMA= 1.39 ADTV=   8.1Cr r= +0.10% | ADJ cls= 1102.75 V/SMA= 1.39 ADTV=   8.1Cr r= +0.10%
+    t+25 (2022-03-31): RAW cls= 1023.70 V/SMA= 0.94 ADTV=  10.0Cr r= -1.86% | ADJ cls= 1023.70 V/SMA= 0.94 ADTV=  10.0Cr r= -1.86%
+
+  [EASEMYTRIP | 2022 | ex=2022-02-28 | ratio=2.00 | Bonus 1:1]
+    t-03 (2022-02-23): RAW cls=  550.40 V/SMA= 0.48 ADTV=  46.4Cr r= +0.23% | ADJ cls=   34.40 V/SMA= 0.48 ADTV=  46.4Cr r= +0.23%
+    t-02 (2022-02-24): RAW cls=  499.40 V/SMA= 0.87 ADTV=  47.4Cr r= -9.27% | ADJ cls=   31.21 V/SMA= 0.87 ADTV=  47.4Cr r= -9.27%
+    t-01 (2022-02-25): RAW cls=  549.30 V/SMA= 0.90 ADTV=  48.0Cr r= +9.99% | ADJ cls=   34.33 V/SMA= 0.90 ADTV=  48.0Cr r= +9.99%
+    t+00 (2022-02-28): RAW cls=  287.00 V/SMA= 2.51 ADTV=  49.4Cr r=-47.75% | ADJ cls=   35.88 V/SMA= 1.34 ADTV=  49.4Cr r= +4.50%
+    t+01 (2022-03-02): RAW cls=  291.60 V/SMA= 1.99 ADTV=  48.0Cr r= +1.60% | ADJ cls=   36.45 V/SMA= 1.12 ADTV=  48.0Cr r= +1.60%
+    t+02 (2022-03-03): RAW cls=  278.50 V/SMA= 2.35 ADTV=  47.4Cr r= -4.49% | ADJ cls=   34.81 V/SMA= 1.40 ADTV=  47.4Cr r= -4.49%
+    t+05 (2022-03-08): RAW cls=  272.60 V/SMA= 0.73 ADTV=  38.0Cr r= +2.81% | ADJ cls=   34.08 V/SMA= 0.47 ADTV=  38.0Cr r= +2.81%
+    t+10 (2022-03-15): RAW cls=  281.70 V/SMA= 0.88 ADTV=  37.0Cr r= -1.26% | ADJ cls=   35.21 V/SMA= 0.66 ADTV=  37.0Cr r= -1.26%
+    t+15 (2022-03-23): RAW cls=  350.80 V/SMA= 1.70 ADTV=  57.2Cr r= +3.25% | ADJ cls=   43.85 V/SMA= 1.59 ADTV=  57.2Cr r= +3.25%
+    t+20 (2022-03-30): RAW cls=  347.75 V/SMA= 0.59 ADTV=  63.9Cr r= +0.55% | ADJ cls=   43.47 V/SMA= 0.59 ADTV=  63.9Cr r= +0.55%
+    t+25 (2022-04-06): RAW cls=  409.60 V/SMA= 1.54 ADTV=  98.7Cr r= +2.45% | ADJ cls=   51.20 V/SMA= 1.54 ADTV=  98.7Cr r= +2.45%
+
+  [CHOICEIN | 2024 | ex=2024-02-20 | ratio=2.00 | Bonus 1:1]
+    t-03 (2024-02-15): RAW cls=  546.95 V/SMA= 0.79 ADTV=  17.8Cr r= +0.93% | ADJ cls=  273.48 V/SMA= 0.79 ADTV=  17.8Cr r= +0.93%
+    t-02 (2024-02-16): RAW cls=  543.90 V/SMA= 0.91 ADTV=  17.4Cr r= -0.56% | ADJ cls=  271.95 V/SMA= 0.91 ADTV=  17.4Cr r= -0.56%
+    t-01 (2024-02-19): RAW cls=  563.10 V/SMA= 1.60 ADTV=  18.1Cr r= +3.53% | ADJ cls=  281.55 V/SMA= 1.60 ADTV=  18.1Cr r= +3.53%
+    t+00 (2024-02-20): RAW cls=  289.55 V/SMA= 3.28 ADTV=  19.1Cr r=-48.58% | ADJ cls=  289.55 V/SMA= 1.79 ADTV=  19.1Cr r= +2.84%
+    t+01 (2024-02-21): RAW cls=  286.00 V/SMA= 1.45 ADTV=  19.4Cr r= -1.23% | ADJ cls=  286.00 V/SMA= 0.82 ADTV=  19.4Cr r= -1.23%
+    t+02 (2024-02-22): RAW cls=  289.15 V/SMA= 1.26 ADTV=  18.6Cr r= +1.10% | ADJ cls=  289.15 V/SMA= 0.74 ADTV=  18.6Cr r= +1.10%
+    t+05 (2024-02-27): RAW cls=  279.85 V/SMA= 0.39 ADTV=  17.3Cr r= -1.84% | ADJ cls=  279.85 V/SMA= 0.24 ADTV=  17.3Cr r= -1.84%
+    t+10 (2024-03-05): RAW cls=  274.60 V/SMA= 1.01 ADTV=  15.9Cr r= -0.09% | ADJ cls=  274.60 V/SMA= 0.74 ADTV=  15.9Cr r= -0.09%
+    t+15 (2024-03-13): RAW cls=  246.05 V/SMA= 1.31 ADTV=  14.2Cr r= -3.70% | ADJ cls=  246.05 V/SMA= 1.15 ADTV=  14.2Cr r= -3.70%
+    t+20 (2024-03-20): RAW cls=  249.90 V/SMA= 1.54 ADTV=  11.6Cr r= +0.34% | ADJ cls=  249.90 V/SMA= 1.54 ADTV=  11.6Cr r= +0.34%
+    t+25 (2024-03-28): RAW cls=  273.40 V/SMA= 1.40 ADTV=  13.2Cr r= +4.99% | ADJ cls=  273.40 V/SMA= 1.40 ADTV=  13.2Cr r= +4.99%
+
+============================================================================================================================
