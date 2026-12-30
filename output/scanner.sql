@@ -1024,6 +1024,20 @@ INSERT INTO "outcomes" VALUES(777,157,2,2144.4,-1.11,1.84,-2.95,1,'Routine Discl
 INSERT INTO "outcomes" VALUES(778,157,3,2144.4,-2.63,0.91,-3.54,1,'Routine Disclosure',0,'2026-11-23 12:53:43','INOX India Limited has informed the Exchange about Schedule of meet','https://nsearchives.nseindia.in/corporate/KAMLESHS_23112026125331_SEIntimation27112026DolatCapitalsigned.pdf','2026-12-29 16:58:37','classifier-v1');
 INSERT INTO "outcomes" VALUES(779,157,5,2144.4,0.86,1.39,-0.53,1,'Routine Disclosure',0,'2026-11-23 12:53:43','INOX India Limited has informed the Exchange about Schedule of meet','https://nsearchives.nseindia.in/corporate/KAMLESHS_23112026125331_SEIntimation27112026DolatCapitalsigned.pdf','2026-12-29 16:58:37','classifier-v1');
 INSERT INTO "outcomes" VALUES(780,157,10,2144.4,4.49,1.73,2.76,1,'Unclassified',0,'2026-12-03 16:19:50','INOX India Limited has informed the Exchange regarding a press release dated December 03, 2026, titled "INOXCVA Signs &#8377;500 Crore Investment MoU with Gujarat Government to Strengthen Space-Sector and Advanced Cryogenic Manufacturing Capabilities".','https://nsearchives.nseindia.in/corporate/KAMLESHS_03122026161934_SEPressReleaseIntimationIIL03122026.pdf','2026-12-29 16:58:38','classifier-v1');
+INSERT INTO "outcomes" VALUES(781,158,1,1381.2,NULL,NULL,NULL,1,'Routine Disclosure',0,'2026-12-30 11:38:58','Tega Industries Limited has informed the Exchange regarding the Trading Window closure pursuant to SEBI (Prohibition of Insider Trading) Regulations, 2015','https://nsearchives.nseindia.in/corporate/TEGA_30122026113559_Intimation_of_Trading_window_closure_Q3_sd.pdf','2026-12-30 18:47:53','classifier-v1');
+INSERT INTO "outcomes" VALUES(782,159,1,426.9,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:54','classifier-v1');
+INSERT INTO "outcomes" VALUES(783,160,1,840.55,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:54','classifier-v1');
+INSERT INTO "outcomes" VALUES(784,161,1,32.4,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:55','classifier-v1');
+INSERT INTO "outcomes" VALUES(785,162,1,342.3,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:55','classifier-v1');
+INSERT INTO "outcomes" VALUES(786,163,1,704.45,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:56','classifier-v1');
+INSERT INTO "outcomes" VALUES(787,164,1,2160.0,NULL,NULL,NULL,1,'General Update',0,'2026-12-30 17:09:09','Ather Energy Limited has informed the Exchange regarding  press release titled Ather Energy commences trial production at its AURIC factory in Maharashtra.','https://nsearchives.nseindia.in/corporate/ATHERENERGY_30122026170713_PressReleasesigned.pdf','2026-12-30 18:47:56','classifier-v1');
+INSERT INTO "outcomes" VALUES(788,165,1,1580.2,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:57','classifier-v1');
+INSERT INTO "outcomes" VALUES(789,166,1,1552.1,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:58','classifier-v1');
+INSERT INTO "outcomes" VALUES(790,167,1,31.61,NULL,NULL,NULL,1,'Board Meeting',1,'2026-12-30 16:36:34','Central Bank of India has informed the Exchange regarding Outcome of Board Meeting of the Bank held on 30th December, 2026   Appointment of Company Secretary & Compliance Officer.','https://nsearchives.nseindia.in/corporate/CENTRALBK_30122026163556_SE_AppointmentCompliance_Officer.pdf','2026-12-30 18:47:58','classifier-v1');
+INSERT INTO "outcomes" VALUES(791,168,1,28.54,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:59','classifier-v1');
+INSERT INTO "outcomes" VALUES(792,169,1,404.0,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:59','classifier-v1');
+INSERT INTO "outcomes" VALUES(793,170,1,1226.1,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:59','classifier-v1');
+INSERT INTO "outcomes" VALUES(794,171,1,1689.4,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:48:00','classifier-v1');
 CREATE TABLE run_log (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 run_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -1038,6 +1052,8 @@ CREATE TABLE run_log (
 INSERT INTO "run_log" VALUES(1,'2026-11-18 09:49:34','migration','csv_master_files',1.239498,157,157,'SUCCESS',NULL,NULL);
 INSERT INTO "run_log" VALUES(2,'2026-11-18 10:09:16','track','yfinance_and_nse',876.20854,156,155,'SUCCESS',NULL,NULL);
 INSERT INTO "run_log" VALUES(3,'2026-12-29 16:58:34','scan','yfinance',87.256639,286,4,'SUCCESS',NULL,'{"bhavcopy_today": "Tue, 29 Dec 2026 16:55:36 GMT", "bhavcopy_prev": "Mon, 28 Dec 2026 18:25:35 GMT", "uddip_bhavcopy_prev": "Mon, 28 Dec 2026 11:03:03 GMT", "mto_delivery_prev": "Mon, 28 Dec 2026 11:15:33 GMT", "bulk_deals": "Tue, 29 Dec 2026 13:37:03 GMT", "block_deals": "Tue, 29 Dec 2026 13:37:03 GMT", "sec_list": "Tue, 29 Dec 2026 12:28:11 GMT"}');
+INSERT INTO "run_log" VALUES(4,'2026-12-29 16:58:41','track','yfinance_and_nse',3.110004,15,1,'SUCCESS',NULL,'{"bhavcopy_today": "Tue, 29 Dec 2026 16:55:36 GMT", "bhavcopy_prev": "Mon, 28 Dec 2026 18:25:35 GMT", "uddip_bhavcopy_prev": "Mon, 28 Dec 2026 11:03:03 GMT", "mto_delivery_prev": "Mon, 28 Dec 2026 11:15:33 GMT", "bulk_deals": "Tue, 29 Dec 2026 13:37:03 GMT", "block_deals": "Tue, 29 Dec 2026 13:37:03 GMT", "sec_list": "Tue, 29 Dec 2026 12:28:11 GMT"}');
+INSERT INTO "run_log" VALUES(5,'2026-12-30 18:47:51','scan','yfinance',59.308407,286,0,'SUCCESS',NULL,NULL);
 CREATE INDEX idx_flags_date ON flags(scan_date);
 CREATE INDEX idx_flags_symbol ON flags(symbol);
 CREATE INDEX idx_flags_status ON flags(status);
@@ -1046,6 +1062,6 @@ CREATE INDEX idx_outcomes_flag ON outcomes(flag_id);
 CREATE INDEX idx_deals_lookup ON deals(date, symbol);
 DELETE FROM "sqlite_sequence";
 INSERT INTO "sqlite_sequence" VALUES('flags',171);
-INSERT INTO "sqlite_sequence" VALUES('run_log',3);
-INSERT INTO "sqlite_sequence" VALUES('outcomes',780);
+INSERT INTO "sqlite_sequence" VALUES('run_log',5);
+INSERT INTO "sqlite_sequence" VALUES('outcomes',794);
 COMMIT;
