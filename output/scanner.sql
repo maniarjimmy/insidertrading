@@ -202,6 +202,28 @@ INSERT INTO "flags" VALUES(168,'2026-12-29','TTML','Tata Teleservices (Maharasht
 INSERT INTO "flags" VALUES(169,'2026-12-29','ANANTRAJ','Anant Raj Ltd.','Realty',405.2,408.75,-0.87,405209,937961.0,0.47,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 16:58:32');
 INSERT INTO "flags" VALUES(170,'2026-12-29','ABREL','Aditya Birla Real Estate Ltd.','Realty',1230.2,1235.1,-0.4,62942,136153.0,0.51,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 16:58:32');
 INSERT INTO "flags" VALUES(171,'2026-12-29','TATACOMM','Tata Communications Ltd.','Telecommunication',1689.4,1723.2,-1.96,145646,237637.0,0.67,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-29 16:58:32');
+INSERT INTO "flags" VALUES(172,'2026-12-31','GMDCLTD','Gujarat Mineral Development Corporation Ltd.','Metals & Mining',430.4,409.15,5.19,4701998,529775.0,9.75,53.8,'ACTIVE','UNCLEAR',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(173,'2026-12-31','JSWCEMENT','JSW Cement Ltd.','Construction Materials',127.44,122.35,4.16,5486481,690182.0,8.74,42.9,'ACTIVE','UNCLEAR',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(174,'2026-12-31','TBOTEK','TBO Tek Ltd.','Consumer Services',1660.6,1577.7,5.25,369517,47118.0,8.62,47.1,'ACTIVE','UNCLEAR',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(175,'2026-12-31','DOMS','DOMS Industries Ltd.','Fast Moving Consumer Goods',2152.2,2044.9,5.25,327818,43946.0,8.2,44.4,'ACTIVE','UNCLEAR',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(176,'2026-12-31','RRKABEL','R R Kabel Ltd.','Capital Goods',1573.5,1491.6,5.49,2266305,339941.0,7.33,40.1,'ACTIVE','UNCLEAR',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(177,'2026-12-31','PATANJALI','Patanjali Foods Ltd.','Fast Moving Consumer Goods',254.0,228.45,11.18,44345144,9404697.0,5.18,52.5,'ACTIVE','UNCLEAR',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(178,'2026-12-31','BALRAMCHIN','Balrampur Chini Mills Ltd.','Fast Moving Consumer Goods',688.4,649.95,5.92,1367922,519467.0,2.89,14.3,'ACTIVE','UNCLEAR',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(179,'2026-12-31','CEMPRO','Cemindia Projects Ltd.','Construction',1355.6,1300.0,4.28,433945,166588.0,2.86,6.6,'ACTIVE','UNCLEAR',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(180,'2026-12-31','HSCL','Himadri Speciality Chemical Ltd.','Chemicals',566.95,537.7,5.44,2282927,1068446.0,2.35,8.7,'ACTIVE','EXCHANGE_QUERY',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(181,'2026-12-31','CGCL','Capri Global Capital Ltd.','Financial Services',232.78,215.05,8.24,14280771,7284014.0,2.15,20.2,'ACTIVE','UNCLEAR',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(182,'2026-12-31','TEJASNET','Tejas Networks Ltd.','Telecommunication',402.3,386.2,4.17,6975266,797887.0,9.61,48.3,'ACTIVE','CATALYST',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(183,'2026-12-31','NATIONALUM','National Aluminium Co. Ltd.','Metals & Mining',283.6,271.45,4.48,13952607,4224628.0,3.63,12.4,'ACTIVE','CATALYST',NULL,'intraday_1430',0,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(184,'2026-12-31','JINDALSAW','Jindal Saw Ltd.','Capital Goods',226.81,218.5,3.8,713124,376844.0,2.08,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(185,'2026-12-31','MANAPPURAM','Manappuram Finance Ltd.','Financial Services',238.0,235.1,1.23,7259442,5415136.0,1.47,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(186,'2026-12-31','SWIGGY','Swiggy Ltd.','Consumer Services',202.0,202.46,-0.23,41973131,36145316.0,1.28,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(187,'2026-12-31','SANSERA','Sansera Engineering Ltd.','Automobile and Auto Components',5486.9,5511.5,-0.45,297802,180865.0,1.81,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(188,'2026-12-31','ARE&M','Amara Raja Energy & Mobility Ltd.','Automobile and Auto Components',697.65,683.95,2.0,200183,236189.0,0.93,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(189,'2026-12-31','AFCONS','Afcons Infrastructure Ltd.','Construction',170.89,169.33,0.92,2082345,1075983.0,2.13,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(190,'2026-12-31','PIRAMALFIN','Piramal Finance Ltd.','Financial Services',1794.5,1776.4,1.02,121238,269139.0,0.5,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(191,'2026-12-31','HEGAM','HEG Advanced Materials Ltd.','Capital Goods',331.45,325.85,1.72,1562041,2988646.0,0.57,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(192,'2026-12-31','KPITTECH','KPIT Technologies Ltd.','Information Technology',528.0,531.85,-0.72,852874,1392068.0,0.67,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
+INSERT INTO "flags" VALUES(193,'2026-12-31','IRB','IRB Infrastructure Developers Ltd.','Construction',14.63,14.36,1.88,15746684,6936924.0,2.49,0.0,'ACTIVE','NONE',NULL,'intraday_1430',1,'2026-12-31 16:59:58');
 CREATE TABLE holidays (
                 date TEXT PRIMARY KEY,
                 holiday_description TEXT,
@@ -1024,20 +1046,34 @@ INSERT INTO "outcomes" VALUES(777,157,2,2144.4,-1.11,1.84,-2.95,1,'Routine Discl
 INSERT INTO "outcomes" VALUES(778,157,3,2144.4,-2.63,0.91,-3.54,1,'Routine Disclosure',0,'2026-11-23 12:53:43','INOX India Limited has informed the Exchange about Schedule of meet','https://nsearchives.nseindia.in/corporate/KAMLESHS_23112026125331_SEIntimation27112026DolatCapitalsigned.pdf','2026-12-29 16:58:37','classifier-v1');
 INSERT INTO "outcomes" VALUES(779,157,5,2144.4,0.86,1.39,-0.53,1,'Routine Disclosure',0,'2026-11-23 12:53:43','INOX India Limited has informed the Exchange about Schedule of meet','https://nsearchives.nseindia.in/corporate/KAMLESHS_23112026125331_SEIntimation27112026DolatCapitalsigned.pdf','2026-12-29 16:58:37','classifier-v1');
 INSERT INTO "outcomes" VALUES(780,157,10,2144.4,4.49,1.73,2.76,1,'Unclassified',0,'2026-12-03 16:19:50','INOX India Limited has informed the Exchange regarding a press release dated December 03, 2026, titled "INOXCVA Signs &#8377;500 Crore Investment MoU with Gujarat Government to Strengthen Space-Sector and Advanced Cryogenic Manufacturing Capabilities".','https://nsearchives.nseindia.in/corporate/KAMLESHS_03122026161934_SEPressReleaseIntimationIIL03122026.pdf','2026-12-29 16:58:38','classifier-v1');
-INSERT INTO "outcomes" VALUES(781,158,1,1381.2,NULL,NULL,NULL,1,'Routine Disclosure',0,'2026-12-30 11:38:58','Tega Industries Limited has informed the Exchange regarding the Trading Window closure pursuant to SEBI (Prohibition of Insider Trading) Regulations, 2015','https://nsearchives.nseindia.in/corporate/TEGA_30122026113559_Intimation_of_Trading_window_closure_Q3_sd.pdf','2026-12-30 18:47:53','classifier-v1');
-INSERT INTO "outcomes" VALUES(782,159,1,426.9,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:54','classifier-v1');
-INSERT INTO "outcomes" VALUES(783,160,1,840.55,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:54','classifier-v1');
-INSERT INTO "outcomes" VALUES(784,161,1,32.4,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:55','classifier-v1');
-INSERT INTO "outcomes" VALUES(785,162,1,342.3,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:55','classifier-v1');
-INSERT INTO "outcomes" VALUES(786,163,1,704.45,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:56','classifier-v1');
-INSERT INTO "outcomes" VALUES(787,164,1,2160.0,NULL,NULL,NULL,1,'General Update',0,'2026-12-30 17:09:09','Ather Energy Limited has informed the Exchange regarding  press release titled Ather Energy commences trial production at its AURIC factory in Maharashtra.','https://nsearchives.nseindia.in/corporate/ATHERENERGY_30122026170713_PressReleasesigned.pdf','2026-12-30 18:47:56','classifier-v1');
-INSERT INTO "outcomes" VALUES(788,165,1,1580.2,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:57','classifier-v1');
-INSERT INTO "outcomes" VALUES(789,166,1,1552.1,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:58','classifier-v1');
-INSERT INTO "outcomes" VALUES(790,167,1,31.61,NULL,NULL,NULL,1,'Board Meeting',1,'2026-12-30 16:36:34','Central Bank of India has informed the Exchange regarding Outcome of Board Meeting of the Bank held on 30th December, 2026   Appointment of Company Secretary & Compliance Officer.','https://nsearchives.nseindia.in/corporate/CENTRALBK_30122026163556_SE_AppointmentCompliance_Officer.pdf','2026-12-30 18:47:58','classifier-v1');
-INSERT INTO "outcomes" VALUES(791,168,1,28.54,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:59','classifier-v1');
-INSERT INTO "outcomes" VALUES(792,169,1,404.0,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:59','classifier-v1');
-INSERT INTO "outcomes" VALUES(793,170,1,1226.1,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:47:59','classifier-v1');
-INSERT INTO "outcomes" VALUES(794,171,1,1689.4,NULL,NULL,NULL,0,NULL,0,NULL,NULL,NULL,'2026-12-30 18:48:00','classifier-v1');
+INSERT INTO "outcomes" VALUES(781,158,1,1381.2,4.19,-0.76,4.95,1,'Routine Disclosure',0,'2026-12-30 11:38:58','Tega Industries Limited has informed the Exchange regarding the Trading Window closure pursuant to SEBI (Prohibition of Insider Trading) Regulations, 2015','https://nsearchives.nseindia.in/corporate/TEGA_30122026113559_Intimation_of_Trading_window_closure_Q3_sd.pdf','2026-12-31 17:00:05','classifier-v1');
+INSERT INTO "outcomes" VALUES(782,159,1,426.9,1.17,-0.76,1.93,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:06','classifier-v1');
+INSERT INTO "outcomes" VALUES(783,160,1,840.55,2.48,-0.76,3.24,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:07','classifier-v1');
+INSERT INTO "outcomes" VALUES(784,161,1,32.4,-0.09,-0.76,0.67,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:08','classifier-v1');
+INSERT INTO "outcomes" VALUES(785,162,1,342.3,-2.1,-0.76,-1.34,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:09','classifier-v1');
+INSERT INTO "outcomes" VALUES(786,163,1,704.45,-1.71,-0.76,-0.95,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:10','classifier-v1');
+INSERT INTO "outcomes" VALUES(787,164,1,2160.0,-2.78,-0.76,-2.02,1,'General Update',0,'2026-12-30 17:09:09','Ather Energy Limited has informed the Exchange regarding  press release titled Ather Energy commences trial production at its AURIC factory in Maharashtra.','https://nsearchives.nseindia.in/corporate/ATHERENERGY_30122026170713_PressReleasesigned.pdf','2026-12-31 17:00:11','classifier-v1');
+INSERT INTO "outcomes" VALUES(788,165,1,1580.2,-3.83,-0.76,-3.07,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:11','classifier-v1');
+INSERT INTO "outcomes" VALUES(789,166,1,1552.1,-1.15,-0.76,-0.39,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:12','classifier-v1');
+INSERT INTO "outcomes" VALUES(790,167,1,31.61,-0.7,-0.76,0.06,1,'Board Meeting',1,'2026-12-30 16:36:34','Central Bank of India has informed the Exchange regarding Outcome of Board Meeting of the Bank held on 30th December, 2026   Appointment of Company Secretary & Compliance Officer.','https://nsearchives.nseindia.in/corporate/CENTRALBK_30122026163556_SE_AppointmentCompliance_Officer.pdf','2026-12-31 17:00:13','classifier-v1');
+INSERT INTO "outcomes" VALUES(791,168,1,28.54,-5.15,-0.76,-4.39,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:14','classifier-v1');
+INSERT INTO "outcomes" VALUES(792,169,1,404.0,-4.02,-0.76,-3.26,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:15','classifier-v1');
+INSERT INTO "outcomes" VALUES(793,170,1,1226.1,-0.99,-0.76,-0.23,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:16','classifier-v1');
+INSERT INTO "outcomes" VALUES(794,171,1,1689.4,-2.57,-0.76,-1.81,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:17','classifier-v1');
+INSERT INTO "outcomes" VALUES(796,158,2,1381.2,1.43,-0.03,1.46,1,'Unclassified',0,'2026-12-31 17:13:30','Tega Industries Limited has informed the Exchange about Retirement of Senior Management Personnel','https://nsearchives.nseindia.in/corporate/TEGA_31122026171232_Intimation_retirement_of_SMP_sd.pdf','2026-12-31 17:00:06','classifier-v1');
+INSERT INTO "outcomes" VALUES(798,159,2,426.9,2.32,-0.03,2.35,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:06','classifier-v1');
+INSERT INTO "outcomes" VALUES(800,160,2,840.55,1.11,-0.03,1.14,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:07','classifier-v1');
+INSERT INTO "outcomes" VALUES(802,161,2,32.4,3.06,-0.03,3.09,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:08','classifier-v1');
+INSERT INTO "outcomes" VALUES(804,162,2,342.3,-1.56,-0.03,-1.53,1,'General Update',0,'2026-12-31 15:38:32','Petronet LNG Limited has informed the Exchange about General Updates','https://nsearchives.nseindia.in/corporate/PETRONET_31122026153822_CorpDisclforcemajeure31122026sign.pdf','2026-12-31 17:00:09','classifier-v1');
+INSERT INTO "outcomes" VALUES(806,163,2,704.45,-1.48,-0.03,-1.45,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:10','classifier-v1');
+INSERT INTO "outcomes" VALUES(808,164,2,2160.0,-2.88,-0.03,-2.85,1,'General Update',0,'2026-12-30 17:09:09','Ather Energy Limited has informed the Exchange regarding  press release titled Ather Energy commences trial production at its AURIC factory in Maharashtra.','https://nsearchives.nseindia.in/corporate/ATHERENERGY_30122026170713_PressReleasesigned.pdf','2026-12-31 17:00:11','classifier-v1');
+INSERT INTO "outcomes" VALUES(810,165,2,1580.2,-2.75,-0.03,-2.72,1,'Routine Disclosure',0,'2026-12-31 15:07:36','Affle 3i Limited has informed the Exchange regarding the Trading Window closure pursuant to SEBI (Prohibition of Insider Trading) Regulations, 2015','https://nsearchives.nseindia.in/corporate/AFFLE_31122026150647_ClosureofTradingWindow31122026.pdf','2026-12-31 17:00:12','classifier-v1');
+INSERT INTO "outcomes" VALUES(812,166,2,1552.1,2.77,-0.03,2.8,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:13','classifier-v1');
+INSERT INTO "outcomes" VALUES(814,167,2,31.61,0.25,-0.03,0.28,1,'Board Meeting',1,'2026-12-30 16:36:34','Central Bank of India has informed the Exchange regarding Outcome of Board Meeting of the Bank held on 30th December, 2026   Appointment of Company Secretary & Compliance Officer.','https://nsearchives.nseindia.in/corporate/CENTRALBK_30122026163556_SE_AppointmentCompliance_Officer.pdf','2026-12-31 17:00:14','classifier-v1');
+INSERT INTO "outcomes" VALUES(816,168,2,28.54,-4.31,-0.03,-4.28,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:15','classifier-v1');
+INSERT INTO "outcomes" VALUES(818,169,2,404.0,-4.23,-0.03,-4.2,1,'General Update',0,'2026-12-31 18:51:42','Anant Raj Limited has informed the Exchange regarding ''Sustainability Report for the Financial Year 2025-2026''.','https://nsearchives.nseindia.in/corporate/ANANTRAJ_31122026185118_Sustainability_Report_31122026.pdf','2026-12-31 17:00:16','classifier-v1');
+INSERT INTO "outcomes" VALUES(820,170,2,1226.1,-1.18,-0.03,-1.15,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:16','classifier-v1');
+INSERT INTO "outcomes" VALUES(822,171,2,1689.4,-1.63,-0.03,-1.6,0,NULL,0,NULL,NULL,NULL,'2026-12-31 17:00:17','classifier-v1');
 CREATE TABLE run_log (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 run_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -1054,6 +1090,8 @@ INSERT INTO "run_log" VALUES(2,'2026-11-18 10:09:16','track','yfinance_and_nse',
 INSERT INTO "run_log" VALUES(3,'2026-12-29 16:58:34','scan','yfinance',87.256639,286,4,'SUCCESS',NULL,'{"bhavcopy_today": "Tue, 29 Dec 2026 16:55:36 GMT", "bhavcopy_prev": "Mon, 28 Dec 2026 18:25:35 GMT", "uddip_bhavcopy_prev": "Mon, 28 Dec 2026 11:03:03 GMT", "mto_delivery_prev": "Mon, 28 Dec 2026 11:15:33 GMT", "bulk_deals": "Tue, 29 Dec 2026 13:37:03 GMT", "block_deals": "Tue, 29 Dec 2026 13:37:03 GMT", "sec_list": "Tue, 29 Dec 2026 12:28:11 GMT"}');
 INSERT INTO "run_log" VALUES(4,'2026-12-29 16:58:41','track','yfinance_and_nse',3.110004,15,1,'SUCCESS',NULL,'{"bhavcopy_today": "Tue, 29 Dec 2026 16:55:36 GMT", "bhavcopy_prev": "Mon, 28 Dec 2026 18:25:35 GMT", "uddip_bhavcopy_prev": "Mon, 28 Dec 2026 11:03:03 GMT", "mto_delivery_prev": "Mon, 28 Dec 2026 11:15:33 GMT", "bulk_deals": "Tue, 29 Dec 2026 13:37:03 GMT", "block_deals": "Tue, 29 Dec 2026 13:37:03 GMT", "sec_list": "Tue, 29 Dec 2026 12:28:11 GMT"}');
 INSERT INTO "run_log" VALUES(5,'2026-12-30 18:47:51','scan','yfinance',59.308407,286,0,'SUCCESS',NULL,NULL);
+INSERT INTO "run_log" VALUES(6,'2026-12-30 18:48:04','track','yfinance_and_nse',8.043528,14,0,'SUCCESS',NULL,'{"bhavcopy_today": "Wed, 30 Dec 2026 18:25:36 GMT", "bhavcopy_prev": "Tue, 29 Dec 2026 18:25:38 GMT", "uddip_bhavcopy_prev": "Tue, 29 Dec 2026 11:04:03 GMT", "mto_delivery_prev": "Tue, 29 Dec 2026 11:35:05 GMT", "bulk_deals": "Wed, 30 Dec 2026 12:42:05 GMT", "block_deals": "Wed, 30 Dec 2026 12:42:03 GMT", "sec_list": "Wed, 30 Dec 2026 13:25:11 GMT"}');
+INSERT INTO "run_log" VALUES(7,'2026-12-31 17:00:03','scan','yfinance',91.666792,286,12,'SUCCESS',NULL,'{"bhavcopy_today": "Thu, 31 Dec 2026 16:55:35 GMT", "bhavcopy_prev": "Wed, 30 Dec 2026 18:25:36 GMT", "uddip_bhavcopy_prev": "Wed, 30 Dec 2026 11:08:03 GMT", "mto_delivery_prev": "Wed, 30 Dec 2026 11:17:03 GMT", "bulk_deals": "Thu, 31 Dec 2026 13:32:03 GMT", "block_deals": "Thu, 31 Dec 2026 13:32:04 GMT", "sec_list": "Thu, 31 Dec 2026 12:35:12 GMT"}');
 CREATE INDEX idx_flags_date ON flags(scan_date);
 CREATE INDEX idx_flags_symbol ON flags(symbol);
 CREATE INDEX idx_flags_status ON flags(status);
@@ -1061,7 +1099,7 @@ CREATE INDEX idx_flags_control ON flags(is_control);
 CREATE INDEX idx_outcomes_flag ON outcomes(flag_id);
 CREATE INDEX idx_deals_lookup ON deals(date, symbol);
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('flags',171);
-INSERT INTO "sqlite_sequence" VALUES('run_log',5);
-INSERT INTO "sqlite_sequence" VALUES('outcomes',794);
+INSERT INTO "sqlite_sequence" VALUES('flags',193);
+INSERT INTO "sqlite_sequence" VALUES('run_log',7);
+INSERT INTO "sqlite_sequence" VALUES('outcomes',822);
 COMMIT;

@@ -112,3 +112,7 @@ scan_timestamp,symbol,company,industry,current_price,prev_close,pct_change,curre
 2026-05-22,SAMMAANCAP,Sammaan Capital Ltd.,Financial Services,161.46,154.74,4.34,120079677.0,15411476.0,7.79,1.0,CATALYST,,database,eod
 2026-11-18,INOXINDIA,INOX India Ltd.,Capital Goods,2134.1,1952.5,9.3,1215214.0,143017.0,8.5,1.0,CATALYST,,database,eod
 2026-12-30 18:46,,,NONE,,,,,,,,,,,eod
+2026-12-31,NATIONALUM,National Aluminium Co. Ltd.,Metals & Mining,283.6,271.45,4.48,13952607.0,4224628.0,3.63,1.0,CATALYST,,database,intraday_1430
+2026-12-31,TEJASNET,Tejas Networks Ltd.,Telecommunication,402.3,386.2,4.17,6975266.0,797887.0,9.61,1.0,CATALYST,,database,intraday_1430
+2026-12-31 16:58,210,NATIONALUM,National Aluminium Co. Ltd.,Metals & Mining,283.6,271.45,4.48,13952607.0,4224628.0,3.63,True,catalyst,Vedanta makes a buyback statement: ₹34b aluminium offer takes the lead - AL Circle | Vedanta Aluminium buyback lifts EPS to Rs 22.83 and cuts net worth - Multibagg AI,The Hindu | scanx.trade | Multibagg AI | AL Circle | Multibagg AI
+2026-12-31 16:58,473,TEJASNET,Tejas Networks Ltd.,Telecommunication,402.3,386.2,4.17,6975266.0,797887.0,9.61,True,catalyst,Tejas Networks shares jump 6% in lacklustre market on $77 million order win - Business Standard,The Economic Times | Business Today | Kotak Neo | Business Standard | Upstox

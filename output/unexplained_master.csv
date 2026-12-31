@@ -159,3 +159,15 @@ scan_timestamp,symbol,company,industry,current_price,prev_close,pct_change,curre
 2026-12-29,FRACTAL,Fractal Analytics Ltd.,Information Technology,851.5,802.15,6.15,2923710,295695.0,10.87,0,UNCLEAR,,database,59.8,,intraday_1430,ACTIVE
 2026-12-29,TEGA,Tega Industries Ltd.,Capital Goods,1395.5,1340.0,4.14,7001542,91433.0,84.15,0,UNCLEAR,,database,50.6,,intraday_1430,ACTIVE
 2026-12-29,VEDPOWER,Vedanta Power Ltd.,Power,32.59,31.09,4.82,25396769,11295841.0,2.47,0,UNCLEAR,,database,6.7,,intraday_1430,ACTIVE
+2026-12-31,BALRAMCHIN,Balrampur Chini Mills Ltd.,Fast Moving Consumer Goods,688.4,649.95,5.92,1367922,519467.0,2.89,0,UNCLEAR,,database,14.3,,intraday_1430,ACTIVE
+2026-12-31,CEMPRO,Cemindia Projects Ltd.,Construction,1355.6,1300.0,4.28,433945,166588.0,2.86,0,UNCLEAR,,database,6.6,,intraday_1430,ACTIVE
+2026-12-31,CGCL,Capri Global Capital Ltd.,Financial Services,232.78,215.05,8.24,14280771,7284014.0,2.15,0,UNCLEAR,,database,20.2,,intraday_1430,ACTIVE
+2026-12-31,DOMS,DOMS Industries Ltd.,Fast Moving Consumer Goods,2152.2,2044.9,5.25,327818,43946.0,8.2,0,UNCLEAR,,database,44.4,,intraday_1430,ACTIVE
+2026-12-31,GMDCLTD,Gujarat Mineral Development Corporation Ltd.,Metals & Mining,430.4,409.15,5.19,4701998,529775.0,9.75,0,UNCLEAR,,database,53.8,,intraday_1430,ACTIVE
+2026-12-31,HSCL,Himadri Speciality Chemical Ltd.,Chemicals,566.95,537.7,5.44,2282927,1068446.0,2.35,0,EXCHANGE_QUERY,,database,8.7,,intraday_1430,ACTIVE
+2026-12-31,JSWCEMENT,JSW Cement Ltd.,Construction Materials,127.44,122.35,4.16,5486481,690182.0,8.74,0,UNCLEAR,,database,42.9,,intraday_1430,ACTIVE
+2026-12-31,NATIONALUM,National Aluminium Co. Ltd.,Metals & Mining,283.6,271.45,4.48,13952607,4224628.0,3.63,1,CATALYST,,database,12.4,,intraday_1430,ACTIVE
+2026-12-31,PATANJALI,Patanjali Foods Ltd.,Fast Moving Consumer Goods,254.0,228.45,11.18,44345144,9404697.0,5.18,0,UNCLEAR,,database,52.5,,intraday_1430,ACTIVE
+2026-12-31,RRKABEL,R R Kabel Ltd.,Capital Goods,1573.5,1491.6,5.49,2266305,339941.0,7.33,0,UNCLEAR,,database,40.1,,intraday_1430,ACTIVE
+2026-12-31,TBOTEK,TBO Tek Ltd.,Consumer Services,1660.6,1577.7,5.25,369517,47118.0,8.62,0,UNCLEAR,,database,47.1,,intraday_1430,ACTIVE
+2026-12-31,TEJASNET,Tejas Networks Ltd.,Telecommunication,402.3,386.2,4.17,6975266,797887.0,9.61,1,CATALYST,,database,48.3,,intraday_1430,ACTIVE
