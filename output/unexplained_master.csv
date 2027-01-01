@@ -171,3 +171,11 @@ scan_timestamp,symbol,company,industry,current_price,prev_close,pct_change,curre
 2026-12-31,RRKABEL,R R Kabel Ltd.,Capital Goods,1573.5,1491.6,5.49,2266305,339941.0,7.33,0,UNCLEAR,,database,40.1,,intraday_1430,ACTIVE
 2026-12-31,TBOTEK,TBO Tek Ltd.,Consumer Services,1660.6,1577.7,5.25,369517,47118.0,8.62,0,UNCLEAR,,database,47.1,,intraday_1430,ACTIVE
 2026-12-31,TEJASNET,Tejas Networks Ltd.,Telecommunication,402.3,386.2,4.17,6975266,797887.0,9.61,1,CATALYST,,database,48.3,,intraday_1430,ACTIVE
+2027-01-01,AFFLE,Affle 3i Ltd.,Information Technology,1681.1,1536.8,9.39,3139180,184778.0,18.67,1,CATALYST,,database,74.5,,intraday_1430,ACTIVE
+2027-01-01,BEML,BEML Ltd.,Capital Goods,2528.5,2382.0,6.15,1423164,469695.0,3.33,0,UNCLEAR,,database,18.1,,intraday_1430,ACTIVE
+2027-01-01,BHARATCOAL,Bharat Coking Coal Ltd.,Oil Gas & Consumable Fuels,29.33,27.19,7.87,59856025,2174212.0,30.25,0,UNCLEAR,,database,67.6,,intraday_1430,ACTIVE
+2027-01-01,CUPID,Cupid Ltd.,Fast Moving Consumer Goods,210.21,198.15,6.09,196445893,13661477.0,15.8,0,UNCLEAR,,database,59.5,,intraday_1430,ACTIVE
+2027-01-01,IFCI,IFCI Ltd.,Financial Services,49.02,47.09,4.1,19493283,7231317.0,2.96,0,NONE,,database,6.5,,intraday_1430,ACTIVE
+2027-01-01,JBMA,JBM Auto Ltd.,Automobile and Auto Components,456.1,432.4,5.48,10341654,351632.0,32.32,0,EXCHANGE_QUERY,,database,56.7,,intraday_1430,ACTIVE
+2027-01-01,URBANCO,Urban Company Ltd.,Consumer Services,212.62,204.36,4.04,15496827,6166780.0,2.76,0,UNCLEAR,,database,4.9,,intraday_1430,ACTIVE
+2027-01-01,VOGL,Vedanta Oil and Gas Ltd.,Oil Gas & Consumable Fuels,25.55,23.55,8.49,89236988,10458950.0,9.38,1,CATALYST,,database,66.5,,intraday_1430,ACTIVE
